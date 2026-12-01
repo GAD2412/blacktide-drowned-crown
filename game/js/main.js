@@ -5,10 +5,10 @@
 import * as THREE from 'three';
 import { PLAYER_SHIP, CANNON } from './config.js';
 import { makeShip, stepShip, collideIslands, collideShips, stepGauge, stepWind, sailPolar, wrapAngle, forward, mulberry32 } from './sim.js';
-import { fireBroadside, stepBalls, applyHit, broadsideArc, inArc } from './combat.js';
+import { fireBroadside, stepBalls, applyHit, broadsideArc } from './combat.js';
 import { serveRum, crewCount } from './crew.js';
-import { makeBrain, thinkEnemy, TELEGRAPH } from './ai.js';
-import { ENCOUNTERS, makeCampaign, onShipDefeated, objective, currentBrief, encounterOf } from './progress.js';
+import { makeBrain, thinkEnemy } from './ai.js';
+import { ENCOUNTERS, makeCampaign, onShipDefeated, objective, currentBrief } from './progress.js';
 import { waveHeight, waveSlope } from './waves.js';
 import { buildShip, animateRig } from './models/ship.js';
 import { buildWorld, PORT_POINT, CROWN_MONUMENT } from './world.js';
@@ -136,7 +136,6 @@ function fireFrom(owner, side, isPlayer) {
     return null;
   }
   const rig = isPlayer ? g.rig : g.enemies.find((e) => e.ship === owner)?.rig;
-  const [fx_, fz_] = forward(owner.heading);
   const sx = Math.sin(shot.arc.angle), sz = Math.cos(shot.arc.angle);
   const dist = isPlayer ? 0 : Math.hypot(owner.x - g.player.x, owner.z - g.player.z);
   shot.balls.forEach((b, i) => {
@@ -155,8 +154,6 @@ function fireFrom(owner, side, isPlayer) {
     camera.addShake(shot.raking ? 0.9 : 0.55);
     if (shot.raking) ui.toast('Raking broadside!', 'gold');
   } else if (dist < 220) camera.addShake(0.2);
-  void fx_;
-  void fz_;
   return shot;
 }
 
@@ -272,9 +269,6 @@ function simStep(dt) {
 
 // ——— render-side: floating hulls, rigs, arcs, HUD ———
 
-const tmpQ = new THREE.Quaternion();
-const tmpE = new THREE.Euler();
-
 function poseShip(ship, rig, sinkT, dt) {
   const y = waveHeight(ship.x, ship.z, g.time);
   const [sx, sz] = waveSlope(ship.x, ship.z, g.time);
@@ -290,8 +284,6 @@ function poseShip(ship, rig, sinkT, dt) {
   animateRig(rig, ship, wrapAngle(g.wind.dir - ship.heading), g.time);
   // guns run back out after recoil
   for (const side of ['port', 'starboard']) for (const gun of rig.gunLocal[side]) gun.barrel.position.x += (gun.rest - gun.barrel.position.x) * Math.min(1, dt * 2.5);
-  void tmpQ;
-  void tmpE;
 }
 
 function drawArcs(t) {
@@ -326,7 +318,7 @@ function frameLogic(dt) {
     if (input.tapped('Digit3')) p.ammo = 'grape';
     if (input.tapped('KeyQ')) remember(fireFrom(p, 'port', true), 'port');
     if (input.tapped('KeyE')) remember(fireFrom(p, 'starboard', true), 'starboard');
-    if (input.tapped('KeyR')) ui.toast(serveRum(p) ? 'A tot of rum all round. Morale rises' : 'No rum left, or the crew wants none', serveRum.length ? '' : '');
+    if (input.tapped('KeyR')) ui.toast(serveRum(p) ? 'A tot of rum all round. Morale rises' : 'No rum left, or the crew wants none');
     if (input.tapped('KeyM')) ui.toggleChart((g.chartFull = !g.chartFull));
     if (input.tapped('KeyC', 'Tab')) {
       ui.openCrew(p);
@@ -418,6 +410,7 @@ function frame(now) {
     // title: the Blacktide ghosts along on her own
     g.player.helm = 0.08;
     stepShip(g.player, g.wind, raw * 0.6);
+    camera.rig.yaw += raw * 0.04;
   }
   const p = g.player;
   updateFocus();
@@ -458,6 +451,7 @@ document.getElementById('set-sail').addEventListener('click', () => {
   audio.start();
   audio.bell(3);
   document.getElementById('title-screen').classList.add('hidden');
+  Object.assign(camera.rig, { yaw: 0.6, pitch: 0.3, dist: 52, side: 0, lockYaw: false });
   ui.showHUD(true);
   newVoyage();
   g.state = 'play';
@@ -472,9 +466,7 @@ document.getElementById('end-again').addEventListener('click', () => {
 
 spawnPlayer();
 spawnEnemies();
-camera.rig.yaw = 0.9;
+// title: the camera circles the Blacktide, the card sits to the left
+Object.assign(camera.rig, { yaw: 1.4, pitch: 0.18, dist: 62, side: -24, lockYaw: true });
 if (params.get('shot')) applyShot(params.get('shot'), { g, ui, input, newVoyage, fireFrom, remember, spawnEnemies, camera, sky });
 requestAnimationFrame(frame);
-void inArc;
-void TELEGRAPH;
-void encounterOf;

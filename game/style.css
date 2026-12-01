@@ -124,3 +124,4 @@ body.sheet-open #helm-instrument, body.sheet-open #chart-corner, body.sheet-open
 .keys dd { margin: 0; color: var(--ink-soft); font-style: italic; }
 
 @media (prefers-reduced-motion: reduce) { #toasts li { animation-duration: 0.01s; animation-fill-mode: none; } }
+#title-screen { justify-items: start; padding-left: 7vw; background: linear-gradient(90deg, rgba(6, 22, 28, 0.55), rgba(6, 22, 28, 0) 60%); }

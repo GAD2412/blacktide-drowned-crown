@@ -27,7 +27,7 @@ export const ISLANDS = [
 
 export const PORT_POINT = (() => {
   const s = ISLANDS[0];
-  return { x: s.x + Math.cos(s.dockAngle) * (s.radius + 40), z: s.z + Math.sin(s.dockAngle) * (s.radius + 40) };
+  return { x: s.x + Math.cos(s.dockAngle) * (s.radius + 75), z: s.z + Math.sin(s.dockAngle) * (s.radius + 75) };
 })();
 
 export const CROWN_MONUMENT = { x: 60, z: 1180 };

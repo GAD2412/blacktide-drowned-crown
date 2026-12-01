@@ -15,7 +15,7 @@ export function applyShot(name, ctx) {
   newVoyage(true);
   g.state = 'play';
   const p = g.player;
-  camera.rig.lockYaw = true;
+  Object.assign(camera.rig, { lockYaw: true, side: 0 });
   const foe = (id) => g.enemies.find((e) => e.ship.id === id);
   const later = (ms, fn) => setTimeout(fn, ms);
   const ready = (ms) => later(ms, () => (window.__shotReady = true));
