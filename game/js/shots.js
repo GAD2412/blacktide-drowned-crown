@@ -67,14 +67,17 @@ export function applyShot(name, ctx) {
     later(3800, () => remember(fireFrom(p, 'starboard', true), 'starboard'));
     let done = false;
     const poll = setInterval(() => {
-      if (!done && !c.ship.alive) {
+      // ready once her own black-water headline is up and fully unrolled
+      if (!done && !c.ship.alive && document.getElementById('rank-banner-perk').textContent.includes(c.ship.name)) {
         done = true;
         clearInterval(poll);
-        later(1750, () => (window.__shotReady = true)); // her black-water banner rises 1.4 s after she goes under
+        later(800, () => (window.__shotReady = true));
       }
     }, 50);
     later(12000, () => {
+      if (done) return;
       clearInterval(poll);
+      console.error('tide shot: the cutter never went down; this frame is not the moment');
       window.__shotReady = true;
     });
   } else if (name === 'board') {

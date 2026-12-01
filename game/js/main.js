@@ -327,7 +327,7 @@ function defeat(e, how) {
     if (g.campaign.reachOpen) {
       setTimeout(() => ui.toast('The chart is whole. The fog to the north is parting.'), 2200);
       for (const x of g.enemies) x.dormant = false;
-    } else setTimeout(() => ui.toast(`Next: ${objective(g.campaign)}`), 2400); // the full brief stays in the orders (Esc)
+    } // the next objective is on the log at once; the full brief stays in the orders (Esc)
   }
   if (g.campaign.won) {
     feat('crown');
