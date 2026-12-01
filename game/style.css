@@ -178,7 +178,7 @@ body.sheet-open #helm-instrument, body.sheet-open #chart-corner, body.sheet-open
 #rank-banner.event { top: auto; bottom: 112px; padding: 8px 40px 8px; background: rgba(120, 26, 18, 0.93); color: #fff1d2; border-color: #f4cf7e; }
 #rank-banner.event small { display: none; }
 #rank-banner.event strong { color: #ffe3a0; font-size: 40px; letter-spacing: 0.06em; }
-#rank-banner.event span { color: #ffe9c4; font-size: 17px; }
+#rank-banner.event span { color: #ffe9c4; font-size: 17px; white-space: nowrap; }
 #rank-banner.event.tide { background: rgba(6, 30, 28, 0.94); border-color: #3ff0c8; }
 #rank-banner.event.tide strong { color: #7ff5dc; }
 

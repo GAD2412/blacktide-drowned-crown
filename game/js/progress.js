@@ -6,7 +6,7 @@ export const ENCOUNTERS = [
     id: 'wren',
     fragment: true,
     title: 'The Gilded Wren',
-    brief: 'A fat merchant brig runs the Emerald Shoals west of Saltmere. Her master carries the first fragment of the Crown chart. Make her strike her colours.',
+    brief: 'A fat merchant brig runs the Emerald Shoals west of Saltmere. Her master carries a fragment of the Crown chart. Make her strike her colours.',
     ships: [
       { id: 'wren', name: 'Gilded Wren', kind: 'merchant', cls: 'merchant', x: 520, z: 120, heading: 2.6, hull: 120, guns: 4, maxSpeed: 7.4, crew: { gunners: 8, riggers: 6, carpenters: 2 }, loot: { gold: 160, supplies: 30, powder: 30, crew: 6 } },
     ],
@@ -15,7 +15,7 @@ export const ENCOUNTERS = [
     id: 'sovereign',
     fragment: true,
     title: 'The Ember Sovereign',
-    brief: 'The frigate Ember Sovereign guards Fort Cinder to the south. Her captain keeps the second fragment in his sea-chest. Take the weather gauge before you close.',
+    brief: 'The frigate Ember Sovereign guards Fort Cinder to the south. Her captain keeps a fragment of the chart in his sea-chest. Take the weather gauge before you close.',
     ships: [
       { id: 'sovereign', name: 'Ember Sovereign', kind: 'navy', cls: 'frigate', x: -120, z: -620, heading: 0.4, hull: 220, guns: 8, maxSpeed: 8.6, length: 32, beam: 8.5, crew: { gunners: 16, riggers: 8, carpenters: 4 }, loot: { gold: 220, supplies: 40, powder: 60, crew: 8 } },
     ],
@@ -24,7 +24,7 @@ export const ENCOUNTERS = [
     id: 'patrol',
     fragment: true,
     title: 'The Shattered Reef patrol',
-    brief: 'Two revenue cutters hunt in pairs over the Shattered Reef to the east. The third fragment sails with them. Keep them both on one side.',
+    brief: 'Two revenue cutters hunt in pairs over the Shattered Reef to the east. A fragment of the chart sails with them. Keep them both on one side.',
     ships: [
       { id: 'cutter-a', name: 'Lantern', kind: 'navy', cls: 'cutter', x: -700, z: 260, heading: 1.2, hull: 110, guns: 4, maxSpeed: 9.6, length: 20, beam: 5.6, crew: { gunners: 8, riggers: 6, carpenters: 2 }, loot: { gold: 90, supplies: 25, powder: 40, crew: 4 } },
       { id: 'cutter-b', name: 'Hearth', kind: 'navy', cls: 'cutter', x: -760, z: 330, heading: 1.3, hull: 110, guns: 4, maxSpeed: 9.6, length: 20, beam: 5.6, crew: { gunners: 8, riggers: 6, carpenters: 2 }, loot: { gold: 90, supplies: 25, powder: 40, crew: 4 } },

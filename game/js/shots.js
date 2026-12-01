@@ -35,6 +35,47 @@ export function applyShot(name, ctx) {
     place(w.ship, -190, -130, 0.6, 5);
     look(p, 0.62, 66, 0.3);
     ready(5000);
+  } else if (name === 'tide') {
+    // The Ember Strait after two sinkings: the Wren and a revenue cutter went down here rather than
+    // strike, and their black water has had a minute and a half to spread (the tide rules, run in
+    // fast time). The Sovereign comes on through it; a third hull is about to go under.
+    const h = 2.8, b = h - Math.PI / 2;
+    const at = (d, br) => [-130 + Math.sin(br) * d, -540 + Math.cos(br) * d];
+    for (const [id, d, br] of [['wren', 62, b + 0.5], ['cutter-a', 120, b - 0.25]]) {
+      const e = foe(id);
+      const [x, z] = at(d, br);
+      Object.assign(e.ship, { x, z, alive: false, hull: 0 });
+      Object.assign(e, { counted: true, sinkT: 99 });
+      ctx.defeat(e, 'sunk');
+    }
+    ctx.stepTide(g.tide, 90);
+    const s = foe('sovereign');
+    place(p, -130, -540, h, 6);
+    const [sx, sz] = at(108, b - 0.02);
+    place(s.ship, sx, sz, h + 0.15, 4);
+    s.brain.mode = 'engage';
+    // the second cutter, holed and sinking, between them
+    const c = foe('cutter-b');
+    const [cx, cz] = at(50, b - 0.05);
+    place(c.ship, cx, cz, h + 0.4, 2);
+    c.ship.hull = 2;
+    c.dormant = false;
+    p.sail = 2;
+    p.gauge = 0.995;
+    look(p, 5.0, 100, 0.4);
+    later(1200, () => remember(fireFrom(p, 'starboard', true), 'starboard'));
+    let done = false;
+    const poll = setInterval(() => {
+      if (!done && !c.ship.alive) {
+        done = true;
+        clearInterval(poll);
+        later(1750, () => (window.__shotReady = true)); // her black-water banner rises 1.4 s after she goes under
+      }
+    }, 50);
+    later(9000, () => {
+      clearInterval(poll);
+      window.__shotReady = true;
+    });
   } else if (name === 'combat') {
     // The Ember Strait at sunset: the Ember Sovereign on the Blacktide's beam under the walls of Fort Cinder.
     onShipDefeated(g.campaign, 'wren');
@@ -117,18 +158,23 @@ export function applyShot(name, ctx) {
     ready(2600);
   } else if (name === 'boss') {
     // The Maelstrom: the Crown below two-thirds of her hull calls a whirlpool under the Blacktide.
+    // This captain boarded the Wren but sank the frigate and both cutters where they fought them:
+    // the black tide those sinkings left (run on in fast time) has fed the Crown and swollen her rings.
     for (const id of ['wren', 'sovereign', 'cutter-a', 'cutter-b']) {
-      onShipDefeated(g.campaign, id);
       const e = foe(id);
       Object.assign(e, { counted: true, sinkT: 99 });
       e.ship.alive = false;
+      ctx.defeat(e, id === 'wren' ? 'boarded' : 'sunk');
     }
+    ctx.stepTide(g.tide, 120);
     addDeed(g.legend, 'sink-navy', { infamy: 380 });
     const c = foe('crown');
     c.dormant = false;
     place(p, 120, 960, 4.4, 6);
     place(c.ship, 250, 1040, 4.3, 4);
     c.ship.hull = c.ship.hullMax * 0.6;
+    // the next sim step pours the tide into her; then she is holed below two-thirds of that greater hull
+    later(400, () => (c.ship.hull = c.ship.hullMax * 0.6));
     c.brain.mode = 'engage';
     look(p, 3.3, 100, 0.3);
     // wait on the fight itself: the Maelstrom's first ring rises, the Crown fires, the Blacktide answers

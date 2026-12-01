@@ -12,8 +12,8 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
 const outIdx = args.indexOf('--out');
 const outDir = outIdx >= 0 ? args.splice(outIdx, 2)[1] : join(root, 'shots-raw');
-const names = args.length ? args : ['adventure', 'combat', 'atlas', 'boss'];
-const files = { adventure: '1-adventure.jpg', combat: '2-combat.jpg', atlas: '3-atlas.jpg', boss: '4-crown.jpg', captain: 'captain.jpg', port: 'port.jpg', crown: 'crown-moon.jpg' };
+const names = args.length ? args : ['tide', 'combat', 'adventure', 'boss'];
+const files = { tide: '1-black-tide.jpg', combat: '2-combat.jpg', adventure: '3-adventure.jpg', boss: '4-crown.jpg', atlas: 'atlas.jpg', captain: 'captain.jpg', port: 'port.jpg', crown: 'crown-moon.jpg' };
 mkdirSync(outDir, { recursive: true });
 
 const port = 8123;

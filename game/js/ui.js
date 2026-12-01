@@ -57,8 +57,8 @@ export function createUI(audio) {
       li.textContent = text;
       li.className = kind;
       $('toasts').appendChild(li);
-      // three lines at most: the newest news pushes the oldest off
-      while ($('toasts').children.length > 3) $('toasts').firstElementChild.remove();
+      // two lines at most: the newest news pushes the oldest off
+      while ($('toasts').children.length > 2) $('toasts').firstElementChild.remove();
       toastsLive++;
       setTimeout(() => {
         li.remove();
@@ -359,6 +359,10 @@ export function createUI(audio) {
     },
     /** A moment worth a headline: a broadside's tally, the tide rising. kind '' is the rank scroll. */
     banner(title, sub, kind = 'event') {
+      // the black tide's news outranks a broadside's tally for a few seconds
+      const now = performance.now();
+      if (!kind.includes('tide') && now - (ui._tideAt ?? -1e9) < 3200) return;
+      if (kind.includes('tide')) ui._tideAt = now;
       $('rank-banner-title').textContent = title;
       $('rank-banner-perk').textContent = sub;
       const el = $('rank-banner');

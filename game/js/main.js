@@ -295,8 +295,10 @@ function defeat(e, how) {
     // a sinking stains the sea; the Crown herself goes down clean
     if (s.kind !== 'ghost') {
       spill(g.tide, s.x, s.z);
-      const lvl = stepTide(g.tide, 0);
-      setTimeout(() => ui.banner('The sea runs black', `The ${s.name} bleeds black water. Black Tide ${Math.round(lvl * 100)}%: the Crown drinks it`, 'event tide'), 1400);
+      setTimeout(() => {
+        const lvl = g.tide.level;
+        ui.banner('The sea runs black', `The ${s.name} sank instead of striking · Black Tide ${Math.round(lvl * 100)}% · the Crown +${Math.round(crownBonus(g.tide) * 100)}% hull`, 'event tide');
+      }, 1400);
     }
   } else {
     g.legend.counts.prizes++;
@@ -854,5 +856,5 @@ spawnPlayer();
 spawnEnemies();
 // title: the camera circles the Blacktide, the card sits to the left
 Object.assign(camera.rig, { yaw: 1.4, pitch: 0.18, dist: 62, side: -24, lockYaw: true });
-if (params.get('shot')) applyShot(params.get('shot'), { g, ui, input, newVoyage, fireFrom, remember, spawnEnemies, camera, sky, defeat, deed, dock, openAtlas, stepLivingSea });
+if (params.get('shot')) applyShot(params.get('shot'), { g, ui, input, newVoyage, fireFrom, remember, spawnEnemies, camera, sky, defeat, deed, dock, openAtlas, stepLivingSea, stepTide });
 requestAnimationFrame(frame);

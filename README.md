@@ -1,4 +1,4 @@
-# BLACKTIDE: The Drowned Crown
+# BLACKTIDE — Every Ship You Sink Feeds the Crown
 
 [![make.fun bounty](https://make.fun/badge/best-pirate-game-20261130-1000.svg)](https://make.fun/bounty/best-pirate-game-20261130-1000)
 [![rank](https://make.fun/badge/best-pirate-game-20261130-1000/GAD2412/blacktide-drowned-crown/rank.svg)](https://make.fun/bounty/best-pirate-game-20261130-1000)
@@ -8,7 +8,9 @@
 
 An original 3D naval adventure built for [make.fun](https://make.fun)'s [best pirate game bounty](https://make.fun/bounty/best-pirate-game-20261130-1000). Captain the brig *Blacktide* through an archipelago of reefs, forts and drowned ruins, take three chart fragments from the ships that carry them, and sink the ghost galleon that holds the crown of a kingdom the sea swallowed.
 
-![The Blacktide under sail](screenshots/1-adventure.jpg)
+**The black tide.** Every ship you send to the bottom bleeds black water where she went down. It spreads for the best part of a minute and stays for the voyage: any hull inside it drags at 70% speed, leaks, and gets no carpenter's patch. The Drowned Crown drinks it, gaining up to 40% more hull and wider whirlpools as the sea goes black. A ship that strikes and is boarded leaves the sea clean. So every fight asks the same question: sink her now, or close and board her and keep the water clear for the fight at the end.
+
+![The sea runs black: a revenue cutter goes under between the Blacktide and the Ember Sovereign](screenshots/1-black-tide.jpg)
 
 ## Play
 
@@ -36,6 +38,7 @@ On the title card you name your captain and choose one of four flags; the flag f
 
 ## What makes it play
 
+- **The black tide** (`blacktide.js`). Sinkings stain the sea (a wreck near a stain deepens it rather than stacking another); a ship inside drags and leaks, once however many stains overlap, and the tide alone never takes a hull below a quarter, so no ship is caught in a loop it cannot leave. The level shows under the objective (`Black Tide 34% · the Crown +14% hull`), on the Atlas and on the name tag of any ship inside it. The Crown takes each rise once, never the same tide twice.
 - **Wind and the point of sail.** Speed follows a sailing polar: in irons into the wind, best on a broad reach. The wind backs and veers slowly.
 - **The weather gauge.** Hold position upwind of a foe and the brass bezel of the compass fills. A full gauge turns the next broadside into a raking broadside: a wider arc and 60% more damage. Enemy captains work to windward to steal it from you.
 - **Arcs that tell the truth.** The arc drawn on the water is the same wedge `broadsideArc()` gives the simulation, and the dotted flight over it is each gun's lay from `aimGun()`, the function the guns fire with; every ball lands inside the arc (tested in `tests/sim.test.mjs`). Gold when loaded, a red sweep while reloading, sea-green when raking, and a red arc over an enemy's side the moment she runs out her guns.
@@ -52,9 +55,9 @@ On the title card you name your captain and choose one of four flags; the flag f
 
 Everything in `game/js/` was written for this game. Ships are lofted in code from hull cross-sections (`models/ship.js`) and planked, painted and flagged with canvas textures drawn at load (`models/textures.js`); islands are heightfields painted by height and slope with instanced palms and boulders (`models/island.js`); the sea is a Gerstner-wave shader (`ocean.js`) sharing its swell with the hull physics (`waves.js`), with ripples that fade before they alias, surf on every shore and the wake, bow wave and waterline foam of each hull. Sound is synthesised with the Web Audio API (`audio.js`). The only third-party code is three.js r170, vendored as `game/vendor/three.module.min.js` (MIT).
 
-The rules are pure modules with no three.js in them: `sim.js`, `combat.js`, `crew.js`, `ai.js`, `progress.js`, `legend.js` (infamy, ranks, powers, bounty, rivals, feats), `trade.js` (markets and contracts), `boss.js` (the Crown's phases and rings) and `isles.js` (the archipelago as data). They have unit tests (`node --test tests/sim.test.mjs tests/systems.test.mjs`, 26 tests); `tests/e2e.mjs` plays the loop in Chrome with real key presses and clicks (37 checks: sailing, broadsides, the ship's book, the atlas, the pause menu, the Saltmere market and tavern, Rook's Nest turning away an unknown sail, the spyglass, flotsam, boarding, the finale and both endings), with all off-site requests blocked.
+The rules are pure modules with no three.js in them: `sim.js`, `combat.js`, `crew.js`, `ai.js`, `progress.js`, `legend.js` (infamy, ranks, powers, bounty, rivals, feats), `trade.js` (markets and contracts), `boss.js` (the Crown's phases and rings), `blacktide.js` (the black tide) and `isles.js` (the archipelago as data). They have unit tests (`node --test tests/*.test.mjs`, 31 tests); `tests/e2e.mjs` plays the loop in Chrome with real key presses and clicks (42 checks: sailing, broadsides, the ship's book, the atlas, the pause menu, the Saltmere market and tavern, Rook's Nest turning away an unknown sail, the spyglass, flotsam, boarding leaving the sea clean, sinkings staining it, the Crown's hull rising with it, the drag and leak inside it, the finale and both endings), with all off-site requests blocked.
 
-The screenshots are taken by `tools/shots.mjs` from `?shot=` moments in `game/js/shots.js`, which start a voyage and set up a real situation with the game's own rules (placing ships, running the same discovery and legend code along a sailed track), then wait for the moment to play out.
+The screenshots are taken by `tools/shots.mjs` from `?shot=` moments in `game/js/shots.js`, which start a voyage and set up a real situation with the game's own rules (placing ships, running the same discovery and legend code along a sailed track), then wait for the moment to play out. Where a moment needs time to have passed (the black water spreading after two sinkings, the tide the Crown has drunk), the shot runs the same tide rules forward in fast time rather than drawing anything by hand.
 
 ## License
 
