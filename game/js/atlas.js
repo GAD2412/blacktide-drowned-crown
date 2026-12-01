@@ -2,7 +2,7 @@
 // the three waters and who holds them, the Guild's sea lane, harbours, discovered sites and the
 // ones still rumoured, contract marks, dangerous water, sails seen and the Blacktide's own track.
 
-import { SITES, TRADE_ROUTE, PORT_POINTS, CROWN_MONUMENT } from './world.js';
+import { SITES, TRADE_ROUTE, PORT_POINTS, CROWN_MONUMENT } from './isles.js';
 import { CONTRACTS } from './trade.js';
 
 const INK = '#2a1d12';

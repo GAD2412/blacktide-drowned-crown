@@ -4,7 +4,7 @@
 // discovers. Ships it raises are ordinary sim.js ships run by ai.js, so they fight like any other.
 
 import * as THREE from 'three';
-import { TRADE_ROUTE, SITES } from './world.js';
+import { TRADE_ROUTE, SITES } from './isles.js';
 import { waveHeight } from './waves.js';
 
 let serial = 0;

@@ -2,7 +2,7 @@
 // wind vane and the weather-gauge bezel) and the inked chart of the isles (north-up).
 // Chart frame: north is +z; with the camera astern, +x lies to port, so east is -x.
 
-import { ISLANDS, PORT_POINTS, CROWN_MONUMENT } from './world.js';
+import { ISLANDS, PORT_POINTS, CROWN_MONUMENT } from './isles.js';
 import { WORLD } from './config.js';
 
 const INK = '#2a1d12';

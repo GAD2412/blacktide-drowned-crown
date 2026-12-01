@@ -8,7 +8,7 @@ import { drawCompass, drawChart, paintChart } from './chart.js';
 import { drawAtlas } from './atlas.js';
 import { GOODS, PORTS, CONTRACTS, priceOf, buyGood, sellGood, offeredAt, acceptContract, describeProgress } from './trade.js';
 import { FACTIONS, RANKS, FEATS, standingWord, priceFactor, pardonCost, leagueTable } from './legend.js';
-import { SITES } from './world.js';
+import { SITES } from './isles.js';
 import { CROWN_PHASES } from './boss.js';
 
 const $ = (id) => document.getElementById(id);

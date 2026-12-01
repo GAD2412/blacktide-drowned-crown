@@ -3,15 +3,22 @@
 // render loop that floats the hulls, fills the sails, draws the firing arcs and keeps the HUD.
 
 import * as THREE from 'three';
+// the rules of the sea, then the voyage's systems, then what draws them
 import { PLAYER_SHIP, CANNON } from './config.js';
 import { makeShip, stepShip, collideIslands, collideShips, stepGauge, stepWind, sailPolar, wrapAngle, forward, mulberry32 } from './sim.js';
 import { fireBroadside, stepBalls, applyHit, broadsideArc } from './combat.js';
 import { serveRum, crewCount, gunsManned } from './crew.js';
 import { makeBrain, thinkEnemy } from './ai.js';
 import { ENCOUNTERS, makeCampaign, onShipDefeated, objective, currentBrief } from './progress.js';
+import { makeLegend, addDeed, hunterDue, stepRivals, defeatRival, portWelcome, buyPardon, loadSaved, saveLegend, FEATS } from './legend.js';
+import { makeMarkets, stepMarkets, makeContracts, contractEvent, deliverAt, finishContract, PORTS } from './trade.js';
+import { makeBoss, stepBoss, eruptOn, hitsLanternHeart, STERN_BONUS, CROWN_PHASES } from './boss.js';
+import { PORT_POINT, PORT_POINTS, SITES, CROWN_MONUMENT } from './isles.js';
+import { convoySpec, hunterSpec, RIVAL_SPEC, createFlotsam, haulFlotsam, discover } from './livingSea.js';
+import { createUI } from './ui.js';
 import { waveHeight, waveSlope } from './waves.js';
+import { buildWorld } from './world.js';
 import { buildShip, animateRig } from './models/ship.js';
-import { buildWorld, PORT_POINT, PORT_POINTS, SITES, CROWN_MONUMENT } from './world.js';
 import { createOcean } from './ocean.js';
 import { createSky } from './sky.js';
 import { createFx } from './fx.js';
@@ -19,13 +26,8 @@ import { createArc } from './firingArc.js';
 import { createCamera } from './camera.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
-import { createUI } from './ui.js';
-import { applyShot } from './shots.js';
-import { makeLegend, addDeed, hunterDue, stepRivals, defeatRival, portWelcome, buyPardon, loadSaved, saveLegend, FEATS } from './legend.js';
-import { makeMarkets, stepMarkets, makeContracts, contractEvent, deliverAt, finishContract, PORTS } from './trade.js';
-import { convoySpec, hunterSpec, RIVAL_SPEC, createFlotsam, haulFlotsam, discover } from './livingSea.js';
-import { makeBoss, stepBoss, eruptOn, hitsLanternHeart, STERN_BONUS, CROWN_PHASES } from './boss.js';
 import { createGulls } from './gulls.js';
+import { applyShot } from './shots.js';
 
 const canvas = document.getElementById('sea');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });

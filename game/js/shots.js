@@ -33,7 +33,7 @@ export function applyShot(name, ctx) {
     p.sail = 3;
     const w = foe('wren');
     place(w.ship, -190, -130, 0.6, 5);
-    look(p, 0.62, 58, 0.17);
+    look(p, 0.62, 66, 0.3);
     ready(5000);
   } else if (name === 'combat') {
     // The Ember Strait at sunset: the Ember Sovereign on the Blacktide's beam under the walls of Fort Cinder.
