@@ -240,7 +240,7 @@ function fireFrom(owner, side, isPlayer) {
     for (const b of shot.balls) b.volley = volley;
     const lastLands = Math.max(...shot.balls.map((b) => b.delay + (b.T ?? 1.6)), 1.6);
     setTimeout(() => {
-      if (volley.hits > 0) ui.banner(`Broadside! ${volley.hits} hit${volley.hits > 1 ? 's' : ''}`, `${volley.hull > 0 ? `−${Math.round(volley.hull)} hull on the ` : 'Into the '}${volley.target}`);
+      if (volley.hits > 0) ui.banner(`Broadside! ${volley.hits} hit${volley.hits > 1 ? 's' : ''}`, `On the ${volley.target}`);
     }, lastLands * 1000 + 250);
     g.stats.broadsides++;
     camera.addShake(shot.raking ? 0.9 : 0.55);
@@ -303,6 +303,10 @@ function defeat(e, how) {
   } else {
     g.legend.counts.prizes++;
     feat('prize');
+    // the other choice: a prize taken leaves no black water, and the Crown gets nothing
+    if (s.kind !== 'ghost') {
+      ui.banner('Taken, not sunk', `The ${s.name} is boarded · her hold is yours · no black water · Black Tide ${Math.round(g.tide.level * 100)}%`, 'event clean');
+    }
   }
   // the legend: what the powers of the isles make of it
   const verb = how === 'sunk' ? 'sink' : 'take';
@@ -722,6 +726,7 @@ function sailLabels() {
   }
   // no tag over another or over the chart
   const chart = document.getElementById('chart-corner').getBoundingClientRect();
+  const panels = ['log-line', 'helm-instrument', 'boss-bar'].map((id) => document.getElementById(id).getBoundingClientRect()).filter((r) => r.width > 0);
   const kept = [];
   for (const l of out) {
     const box = { l: l.x - 120, r: l.x + 120, t: l.y - 44, b: l.y };
@@ -731,6 +736,13 @@ function sailLabels() {
       l.x = chart.left - 128;
       box.l = l.x - 120;
       box.r = l.x + 120;
+    }
+    // a tag over the compass, the Crown's bar or the log drops below them
+    for (const o of panels) {
+      if (!hit({ l: o.left, r: o.right, t: o.top, b: o.bottom + 8 })) continue;
+      l.y = o.bottom + 52;
+      box.t = l.y - 44;
+      box.b = l.y;
     }
     if (kept.some((k) => hit(k.box))) continue;
     kept.push({ ...l, box });

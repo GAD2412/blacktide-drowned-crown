@@ -62,7 +62,7 @@ export function applyShot(name, ctx) {
     c.dormant = false;
     p.sail = 2;
     p.gauge = 0.995;
-    look(p, 5.0, 100, 0.4);
+    look(p, 5.0, 66, 0.3);
     // the guns wait until the news of the first two sinkings has passed
     later(3800, () => remember(fireFrom(p, 'starboard', true), 'starboard'));
     let done = false;
@@ -77,6 +77,46 @@ export function applyShot(name, ctx) {
       clearInterval(poll);
       window.__shotReady = true;
     });
+  } else if (name === 'board') {
+    // The other choice: a revenue cutter went down here rather than strike, and her black water
+    // spreads astern; the Gilded Wren struck instead, lies alongside, and the captain boards her
+    // (F) and takes her hold. A prize leaves the sea clean.
+    const h = 2.8, b = h - Math.PI / 2;
+    const at = (d, br) => [-130 + Math.sin(br) * d, -540 + Math.cos(br) * d];
+    const c = foe('cutter-a');
+    const [cx, cz] = at(105, b + 0.32);
+    Object.assign(c.ship, { x: cx, z: cz, alive: false, hull: 0 });
+    Object.assign(c, { counted: true, sinkT: 99 });
+    ctx.defeat(c, 'sunk');
+    ctx.stepTide(g.tide, 90);
+    place(p, -130, -540, h, 1.5);
+    p.sail = 1;
+    const w = foe('wren');
+    const [wx, wz] = at(34, b + 0.1);
+    place(w.ship, wx, wz, h + 0.1, 0.5);
+    w.ship.hull = w.ship.hullMax * 0.3;
+    w.ship.struck = true;
+    // the Sovereign stands off to the south, out of this fight
+    place(foe('sovereign').ship, 300, -900, 1, 0);
+    look(p, 5.1, 74, 0.34);
+    // the same boarding as F alongside a struck ship: the plunder sheet, the captain's pick, the prize
+    later(5200, () => {
+      g.state = 'sheet';
+      ui.openLoot(p, w.ship, () => {
+        w.ship.alive = false;
+        w.counted = true;
+        ctx.defeat(w, 'boarded');
+        g.state = 'play';
+      });
+    });
+    later(6200, () => document.querySelector('#loot-choices button').click());
+    // ready only once the prize is really taken and her headline is up
+    const poll = setInterval(() => {
+      if (!w.ship.alive && document.getElementById('rank-banner-title').textContent === 'Taken, not sunk') {
+        clearInterval(poll);
+        later(700, () => (window.__shotReady = true));
+      }
+    }, 50);
   } else if (name === 'combat') {
     // The Ember Strait at sunset: the Ember Sovereign on the Blacktide's beam under the walls of Fort Cinder.
     onShipDefeated(g.campaign, 'wren');

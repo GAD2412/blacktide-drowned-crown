@@ -178,12 +178,15 @@ body.sheet-open #helm-instrument, body.sheet-open #chart-corner, body.sheet-open
 #rank-banner small { display: block; font-style: italic; color: var(--ink-soft); font-size: 14px; }
 #rank-banner strong { display: block; font-size: 38px; color: var(--red); margin: 2px 0; letter-spacing: 0.03em; }
 #rank-banner span { font-size: 15px; }
-#rank-banner.event { top: auto; bottom: 112px; padding: 8px 40px 8px; background: rgba(120, 26, 18, 0.93); color: #fff1d2; border-color: #f4cf7e; }
+#rank-banner.event { top: auto; bottom: 112px; width: max-content; max-width: 94vw; padding: 8px 40px 8px; background: rgba(120, 26, 18, 0.93); color: #fff1d2; border-color: #f4cf7e; }
 #rank-banner.event small { display: none; }
 #rank-banner.event strong { color: #ffe3a0; font-size: 40px; letter-spacing: 0.06em; }
 #rank-banner.event span { color: #ffe9c4; font-size: 17px; white-space: nowrap; }
 #rank-banner.event.tide { background: rgba(6, 30, 28, 0.94); border-color: #3ff0c8; }
 #rank-banner.event.tide strong { color: #7ff5dc; }
+#rank-banner.event.clean { background: rgba(244, 226, 184, 0.96); color: #2a1a0c; border-color: #8a5a1c; }
+#rank-banner.event.clean strong { color: #6a3a0c; }
+#rank-banner.event.clean span { color: #3a2814; }
 
 /* names over the sails in sight: what she is and how far off */
 #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }

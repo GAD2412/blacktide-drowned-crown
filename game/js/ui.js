@@ -314,6 +314,7 @@ export function createUI(audio) {
 
     /** Pause: settings, feats, the league and the orders card. */
     openPause(settings, legend, saved, onSettings, brief = '') {
+      $('rank-banner').classList.add('hidden');
       let tab = 'settings';
       const render = () => {
         for (const b of $('pause-tabs').children) b.classList.toggle('on', b.dataset.tab === tab);
@@ -362,8 +363,12 @@ export function createUI(audio) {
     banner(title, sub, kind = 'event') {
       // the black tide's news outranks a broadside's tally for a few seconds
       const now = performance.now();
+      if (!$('pause-panel').classList.contains('hidden')) return; // no headlines over the pause sheet
       if (!kind.includes('tide') && now - (ui._tideAt ?? -1e9) < 3200) return;
       if (kind.includes('tide')) ui._tideAt = now;
+      // a new rank waits for the event it came from to be read, then unrolls
+      if (kind === '' && now - (ui._eventAt ?? -1e9) < 3200) return void setTimeout(() => ui.banner(title, sub, kind), 3300 - (now - ui._eventAt));
+      if (kind) ui._eventAt = now;
       $('rank-banner-title').textContent = title;
       $('rank-banner-perk').textContent = sub;
       const el = $('rank-banner');

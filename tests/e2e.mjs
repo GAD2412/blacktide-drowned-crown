@@ -164,6 +164,8 @@ try {
   check(after2.gold > gold0, `the strongbox is aboard (${gold0} -> ${after2.gold} gold)`);
   check(after2.frags === 1, 'the first chart fragment is recovered');
   check(await G(() => window.__blacktide.tide.pools.length === 0), 'a prize boarded leaves the sea clean: no black tide');
+  const head = await page.evaluate(() => document.getElementById('rank-banner-title').textContent);
+  check(head === 'Taken, not sunk', `the boarding headline says so (${head})`);
 
   // The rest of the voyage: sink the frigate and the patrol, the Reach opens, sink the Crown.
   for (const id of ['sovereign', 'cutter-a', 'cutter-b']) {
