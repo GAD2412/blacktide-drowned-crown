@@ -17,11 +17,12 @@ export const TIDE = {
 };
 
 export function makeTide() {
-  return { pools: [], level: 0, applied: 0 };
+  return { pools: [], level: 0, applied: 0, sunk: 0 };
 }
 
 /** A ship went down at (x, z). Returns the stain it fed. */
 export function spill(T, x, z) {
+  T.sunk = (T.sunk ?? 0) + 1;
   const near = T.pools.find((p) => Math.hypot(p.x - x, p.z - z) < TIDE.merge);
   if (near) {
     near.max = Math.min(TIDE.cap, near.max + TIDE.radius * 0.5);

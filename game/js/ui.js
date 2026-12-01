@@ -10,6 +10,7 @@ import { GOODS, PORTS, CONTRACTS, priceOf, buyGood, sellGood, offeredAt, acceptC
 import { FACTIONS, RANKS, FEATS, standingWord, priceFactor, pardonCost, leagueTable } from './legend.js';
 import { SITES } from './isles.js';
 import { CROWN_PHASES } from './boss.js';
+import { crownBonus } from './blacktide.js';
 
 const $ = (id) => document.getElementById(id);
 const SAIL_WORDS = ['Sails furled', 'Battle sail: topsails only', 'Plain sail: courses and topsails', 'All plain sail and the gallants'];
@@ -111,10 +112,12 @@ export function createUI(audio) {
       const L = g.legend;
       $('rank-title').textContent = RANKS[L.rank].title;
       const tl = g.tide?.level ?? 0;
-      $('tide-line').classList.toggle('hidden', !g.tide?.pools.length);
+      // the voyage's one rule, always in sight: what each sinking and each prize has done to the sea
+      $('tide-line').classList.remove('hidden');
       $('tide-line').classList.toggle('inside', !!p.inTide);
       $('tide-line').style.setProperty('--tide', `${Math.round(tl * 100)}%`);
-      $('tide-text').textContent = `Black Tide ${Math.round(tl * 100)}% · the Crown +${Math.round(tl * 40)}% hull${p.inTide ? ' · you drag and leak' : ''}`;
+      $('tide-text').textContent = `Black Tide ${Math.round(tl * 100)}% · the Crown +${Math.round(crownBonus(g.tide) * 100)}% hull${p.inTide ? ' · you drag and leak' : ''}`;
+      $('tide-rule').textContent = `${g.tide.sunk ?? 0} sunk → the sea runs black · ${L.counts.prizes} taken → it stays clean`;
       $('infamy-num').textContent = `${L.infamy} infamy`;
       $('bounty-num').textContent = L.bounty ? `· ${L.bounty}g on your head` : '';
       // the ledger: the watch bill and the hold at a glance

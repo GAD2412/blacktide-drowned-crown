@@ -62,7 +62,7 @@ export function applyShot(name, ctx) {
     c.dormant = false;
     p.sail = 2;
     p.gauge = 0.995;
-    look(p, 5.0, 66, 0.3);
+    look(p, 5.0, 58, 0.3);
     // the guns wait until the news of the first two sinkings has passed
     later(3800, () => remember(fireFrom(p, 'starboard', true), 'starboard'));
     let done = false;
