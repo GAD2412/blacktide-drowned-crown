@@ -6,7 +6,7 @@ import { CANNON, CREW } from './config.js';
 
 export const ROLES = ['gunners', 'riggers', 'carpenters'];
 
-export const CARGO_WEIGHT = { gold: 0.02, supplies: 1, powder: 0.6, rum: 1.2 };
+export const CARGO_WEIGHT = { gold: 0.02, supplies: 1, powder: 0.6, rum: 1.2, sugar: 1, spice: 0.5, silk: 0.4 };
 
 export function crewCount(ship) {
   return ship.crew.gunners + ship.crew.riggers + ship.crew.carpenters;
@@ -41,6 +41,10 @@ export function gunsManned(ship) {
   return Math.max(1, Math.min(ship.guns, Math.floor(ship.crew.gunners * CREW.gunsPerGunner + 0.001)));
 }
 
+export function capacityOf(ship) {
+  return CREW.capacity + (ship.upgrades?.hold ? 50 : 0);
+}
+
 export function cargoWeight(ship) {
   let w = 0;
   for (const k of Object.keys(CARGO_WEIGHT)) w += (ship.cargo[k] ?? 0) * CARGO_WEIGHT[k];
@@ -49,7 +53,7 @@ export function cargoWeight(ship) {
 
 /** Speed multiplier from the hold: a full hold drags, an overloaded one drags hard. */
 export function cargoSpeedFactor(ship) {
-  const load = cargoWeight(ship) / CREW.capacity;
+  const load = cargoWeight(ship) / capacityOf(ship);
   if (load <= 0.25) return 1;
   return Math.max(0.55, 1 - (load - 0.25) * 0.36 - Math.max(0, load - 1) * 0.5);
 }
@@ -107,6 +111,7 @@ export function lootOffers(enemy) {
     { id: 'gold', label: `Strongbox: ${r.gold} gold`, apply: (s) => (s.cargo.gold += r.gold) },
     { id: 'stores', label: `Stores: ${r.supplies} supplies, ${r.powder} powder`, apply: (s) => { s.cargo.supplies += r.supplies; s.cargo.powder += r.powder; } },
     { id: 'crew', label: `Press ${r.crew} hands into your crew`, apply: (s) => { s.crew.gunners += Math.ceil(r.crew / 2); s.crew.riggers += Math.floor(r.crew / 2); s.morale = Math.min(1, s.morale + 0.05); } },
+    ...(r.goods ? [{ id: 'hold', label: `Her hold: ${Object.entries(r.goods).map(([k, n]) => `${n} ${k}`).join(', ')}, to sell in port`, apply: (s) => { for (const [k, n] of Object.entries(r.goods)) s.cargo[k] = (s.cargo[k] ?? 0) + n; } }] : []),
   ];
 }
 
@@ -130,6 +135,10 @@ export const PORT = {
     guns: { label: 'Long nines (+2 guns a side)', cost: 180, apply: (s) => { s.guns += 2; } },
     drill: { label: 'Gun drill (-15% reload)', cost: 120, apply: () => {} },
     canvas: { label: 'New sailcloth (+8% speed)', cost: 110, apply: (s) => { s.maxSpeed *= 1.08; s.sailHealth = 1; } },
+    // Rook's Nest fits what the Guild's yards will not
+    swivels: { label: 'Swivel guns (grapeshot kills twice the hands)', cost: 150, port: 'rooks', apply: () => {} },
+    hold: { label: 'Smuggler’s hold (+50 tons of cargo)', cost: 130, port: 'rooks', apply: () => {} },
+    figurehead: { label: 'Black widow figurehead (+10% morale, fear)', cost: 90, port: 'rooks', apply: (s) => { s.morale = Math.min(1, s.morale + 0.1); } },
   },
 };
 

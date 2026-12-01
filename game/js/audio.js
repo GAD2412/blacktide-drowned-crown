@@ -39,7 +39,7 @@ export function createAudio() {
       if (ctx) return;
       ctx = new AudioContext();
       master = ctx.createGain();
-      master.gain.value = 0.8;
+      master.gain.value = 0.8 * (api.volume ?? 1);
       const comp = ctx.createDynamicsCompressor();
       master.connect(comp).connect(ctx.destination);
       noise = noiseBuffer(3);
@@ -178,6 +178,94 @@ export function createAudio() {
         o.stop(t + 2);
         o2.stop(t + 2);
       });
+    },
+    setVolume(v) {
+      api.volume = v;
+      if (master) master.gain.value = 0.8 * v;
+    },
+    /**
+     * Battle drums: a low frame drum and a snare-like rattle on a slow 6/8, louder as the guns
+     * come near (intensity 0..1). The boss adds a drone a fifth below. Scheduled a bar ahead.
+     */
+    drums(intensity, boss, enabled) {
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      if (!api._drum) {
+        api._drum = { next: now + 0.1, beat: 0, level: 0 };
+        const dg = ctx.createGain();
+        dg.gain.value = 0;
+        const o = ctx.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.value = 55;
+        const f = ctx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.value = 220;
+        o.connect(f).connect(dg).connect(master);
+        o.start();
+        api._drone = dg;
+      }
+      const d = api._drum;
+      d.level += ((enabled ? intensity : 0) - d.level) * 0.02;
+      api._drone.gain.setTargetAtTime(boss && enabled ? 0.05 * d.level : 0, now, 0.8);
+      if (d.level < 0.03) {
+        d.next = Math.max(d.next, now + 0.05);
+        return;
+      }
+      const beatLen = 60 / (96 + 30 * d.level) / 2;
+      while (d.next < now + 0.25) {
+        const t = d.next;
+        const step = d.beat % 6;
+        if (step === 0 || step === 3 || (step === 5 && d.level > 0.6)) {
+          const o = ctx.createOscillator();
+          o.frequency.setValueAtTime(step === 0 ? 92 : 70, t);
+          o.frequency.exponentialRampToValueAtTime(42, t + 0.25);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.32 * d.level, t);
+          g.gain.exponentialRampToValueAtTime(0.0005, t + 0.35);
+          o.connect(g).connect(master);
+          o.start(t);
+          o.stop(t + 0.4);
+        }
+        if (step === 2 || step === 4) {
+          const src = ctx.createBufferSource();
+          src.buffer = noise;
+          const f = ctx.createBiquadFilter();
+          f.type = 'highpass';
+          f.frequency.value = 1800;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.18 * d.level, t);
+          g.gain.exponentialRampToValueAtTime(0.0005, t + 0.12);
+          src.connect(f).connect(g).connect(master);
+          src.start(t, Math.random() * 2);
+          src.stop(t + 0.15);
+        }
+        d.beat++;
+        d.next += beatLen;
+      }
+    },
+    /** A gull's cry: two falling chirps. */
+    gull(dist = 100) {
+      if (!ctx) return;
+      const att = Math.max(0.02, 0.09 * (1 - dist / 400));
+      for (let k = 0; k < 2; k++) {
+        const t = ctx.currentTime + k * 0.22;
+        const o = ctx.createOscillator();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(1900 - k * 150, t);
+        o.frequency.exponentialRampToValueAtTime(1100, t + 0.18);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(att, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0005, t + 0.2);
+        o.connect(g).connect(master);
+        o.start(t);
+        o.stop(t + 0.22);
+      }
+    },
+    /** A rising fanfare for a promotion or a feat. */
+    fanfare() {
+      api.bell(2);
+      api.phrase(true);
     },
     click() {
       if (!ctx) return;

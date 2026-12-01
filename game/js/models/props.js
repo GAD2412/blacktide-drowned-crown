@@ -103,7 +103,7 @@ function cargoPile(rand, x, y, z, n) {
 }
 
 /** Saltmere: quay, piers, warehouses, a terraced town, a church tower and the lighthouse. */
-export function buildHarbour(isl, rand, dockAngle) {
+export function buildHarbour(isl, rand, dockAngle, haven = false) {
   facade = facade ?? facadeTexture();
   wallMats = wallMats ?? wallTints.map((c) => new THREE.MeshStandardMaterial({ color: c, map: facade, roughness: 0.85 }));
   const g = new THREE.Group();
@@ -174,7 +174,7 @@ export function buildHarbour(isl, rand, dockAngle) {
     g.add(cargoPile(rand, x + Math.cos(a) * 5, Math.max(2.2, islandHeight(isl, x - isl.x, z - isl.z)), z + Math.sin(a) * 5, 4));
   }
   // the town climbing the hill in terraces
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < (haven ? 30 : 46); i++) {
     const a = dockAngle + (rand() - 0.5) * 1.9;
     const r = isl.radius * (0.38 + rand() * 0.42);
     const x = Math.cos(a) * r, z = Math.sin(a) * r;
@@ -185,8 +185,34 @@ export function buildHarbour(isl, rand, dockAngle) {
     hh.rotation.y = -a + Math.PI / 2 + (rand() - 0.5) * 0.3;
     g.add(hh);
   }
-  // church with a bell tower above the town
-  {
+  // Rook's Nest flies the Brethren's black and red over its quay instead of a church spire
+  if (haven) {
+    const a = dockAngle - 0.3;
+    const r = isl.radius * 0.5;
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const y = islandHeight(isl, x, z) - 0.5;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 30, 8), iron);
+    pole.position.set(isl.x + x, y + 15, isl.z + z);
+    const cv = document.createElement('canvas');
+    cv.width = 256;
+    cv.height = 160;
+    const c2 = cv.getContext('2d');
+    c2.fillStyle = '#141110';
+    c2.fillRect(0, 0, 256, 160);
+    c2.fillStyle = '#9f342e';
+    c2.fillRect(0, 120, 256, 40);
+    c2.strokeStyle = '#e8d5aa';
+    c2.lineWidth = 10;
+    c2.lineCap = 'round';
+    c2.beginPath();
+    c2.moveTo(80, 30); c2.lineTo(176, 100); c2.moveTo(176, 30); c2.lineTo(80, 100);
+    c2.stroke();
+    const flagTex = new THREE.CanvasTexture(cv);
+    flagTex.colorSpace = THREE.SRGBColorSpace;
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(9, 5.6), new THREE.MeshStandardMaterial({ map: flagTex, side: THREE.DoubleSide, roughness: 0.9 }));
+    flag.position.set(isl.x + x + 4.6, y + 27, isl.z + z);
+    g.add(pole, flag);
+  } else {
     const a = dockAngle - 0.35;
     const r = isl.radius * 0.42;
     const x = Math.cos(a) * r, z = Math.sin(a) * r;

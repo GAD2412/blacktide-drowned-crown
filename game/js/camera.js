@@ -10,6 +10,7 @@ export function createCamera() {
     cam,
     rig,
     addShake(s) {
+      if (rig.noShake) return;
       rig.shake = Math.min(1.2, rig.shake + s);
     },
     update(ship, input, dt, hold = false) {
@@ -39,6 +40,16 @@ export function createCamera() {
         rig.shake = Math.max(0, rig.shake - dt * 2.2);
       }
       cam.lookAt(rig.aim);
+      // the spyglass: from the quarterdeck, a narrow field on the mark
+      const fov = rig.spy ? 11 : 48;
+      if (Math.abs(cam.fov - fov) > 0.05) {
+        cam.fov += (fov - cam.fov) * (1 - Math.exp(-dt * 7));
+        cam.updateProjectionMatrix();
+      }
+      if (rig.spy) {
+        cam.position.set(ship.x - Math.sin(ship.heading) * 8, 9, ship.z - Math.cos(ship.heading) * 8);
+        cam.lookAt(rig.spy.x, 5, rig.spy.z);
+      }
     },
     resize() {
       cam.aspect = innerWidth / innerHeight;

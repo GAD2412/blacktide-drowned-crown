@@ -14,7 +14,17 @@
   <section id="log-line" aria-live="polite">
     <p id="objective"></p>
     <p id="fragments"></p>
+    <p id="legend-line"><b id="rank-title"></b> <span id="infamy-num"></span> <span id="bounty-num"></span></p>
   </section>
+
+  <section id="boss-bar" class="hidden">
+    <h3><span>The Drowned Crown</span><em id="boss-phase"></em></h3>
+    <div class="rule"><i id="boss-hull"></i><s style="left:34%"></s><s style="left:66%"></s></div>
+    <p id="boss-hint"></p>
+  </section>
+
+  <div id="rank-banner" class="hidden"><small>The taverns have a new name for you</small><strong id="rank-banner-title"></strong><span id="rank-banner-perk"></span></div>
+  <div id="spyglass" class="hidden"><div class="lens"></div><dl id="spy-card"></dl></div>
 
   <section id="helm-instrument">
     <canvas id="compass" width="220" height="220"></canvas>
@@ -23,7 +33,7 @@
 
   <section id="chart-corner">
     <canvas id="chart" width="300" height="300"></canvas>
-    <p class="chart-caption">Chart of the Blacktide Isles &middot; M to unroll</p>
+    <p class="chart-caption">Chart of the Blacktide Isles &middot; M opens the atlas</p>
   </section>
 
   <section id="ship-state">
@@ -33,6 +43,7 @@
     <div class="gauge-row"><span>Hands</span><div class="rule"><i id="crew-bar"></i></div><b id="crew-num"></b></div>
     <div class="gauge-row"><span>Morale</span><div class="rule"><i id="morale-bar"></i></div><b id="morale-num"></b></div>
     <p id="sail-set"></p>
+    <div id="ledger"></div>
   </section>
 
   <section id="gun-deck">
@@ -72,13 +83,47 @@
   <footer><span>C or Tab closes the book</span><button id="crew-close">Close the book</button></footer>
 </div>
 
-<div id="port-panel" class="sheet hidden" role="dialog" aria-label="Saltmere harbour">
-  <header><h2>Saltmere harbour</h2><p id="port-purse"></p></header>
-  <div class="sheet-cols">
-    <div><h3>Chandler and shipwright</h3><table id="port-trade"></table></div>
-    <div><h3>Refits</h3><table id="port-refits"></table></div>
-  </div>
-  <footer><span>F or Esc casts off</span><button id="port-close">Cast off</button></footer>
+<div id="port-panel" class="sheet wide hidden" role="dialog" aria-label="Harbour">
+  <header><h2 id="port-name">Saltmere harbour</h2><p id="port-purse"></p></header>
+  <nav class="tabs" id="port-tabs">
+    <button data-tab="market" class="on">Market</button>
+    <button data-tab="yard">Shipyard</button>
+    <button data-tab="tavern">Tavern</button>
+    <button data-tab="master">Harbour master</button>
+  </nav>
+  <div id="port-body"></div>
+  <footer><span id="port-foot">F or Esc casts off</span><button id="port-close">Cast off</button></footer>
+</div>
+
+<div id="atlas-panel" class="hidden" role="dialog" aria-label="World atlas">
+  <canvas id="atlas" width="1000" height="1000"></canvas>
+  <aside id="atlas-side">
+    <h2>Atlas of the Blacktide Isles</h2>
+    <p class="sub">Inked as you sail. M closes the atlas.</p>
+    <h3>The voyage</h3>
+    <dl id="atlas-log"></dl>
+    <h3>Captains of the Isles</h3>
+    <p class="sub">Tavern talk of computer-run rivals</p>
+    <ol id="atlas-league"></ol>
+    <h3>Legend</h3>
+    <ul id="atlas-key">
+      <li><i class="k-port"></i>Harbour</li><li><i class="k-site"></i>Site found</li><li><i class="k-q"></i>Rumoured site</li>
+      <li><i class="k-lane"></i>Convoy lane</li><li><i class="k-track"></i>Your track</li><li><i class="k-con"></i>Contract</li>
+      <li><i class="k-danger"></i>Dangerous water</li><li><i class="k-x"></i>Next mark</li>
+    </ul>
+  </aside>
+</div>
+
+<div id="pause-panel" class="sheet hidden" role="dialog" aria-label="Paused">
+  <header><h2>Hove to</h2><p>The voyage waits. Esc or P sails on.</p></header>
+  <nav class="tabs" id="pause-tabs">
+    <button data-tab="settings" class="on">Settings</button>
+    <button data-tab="feats">Feats</button>
+    <button data-tab="captains">Captains</button>
+    <button data-tab="help">Orders</button>
+  </nav>
+  <div id="pause-body"></div>
+  <footer><span>Feats and settings are kept in this browser</span><button id="pause-close">Sail on</button></footer>
 </div>
 
 <div id="loot-panel" class="sheet narrow hidden" role="dialog" aria-label="Plunder">
@@ -91,6 +136,14 @@
     <h1>Blacktide</h1>
     <p class="subtitle">The Drowned Crown</p>
     <p class="tagline">Every fortune has a tide. Every captain has a price.</p>
+    <label class="field">Captain <input id="captain-name" maxlength="22" value="Captain Vey" spellcheck="false" /></label>
+    <div class="field flags" id="flag-pick" role="radiogroup" aria-label="Your flag">
+      <span>Flag</span>
+      <button data-flag="blacktide" class="on" title="The sinking crown"></button>
+      <button data-flag="blades" title="Crossed blades"></button>
+      <button data-flag="kraken" title="The kraken"></button>
+      <button data-flag="hourglass" title="Last hour"></button>
+    </div>
     <button id="set-sail">Set sail</button>
     <dl class="keys">
       <dt>A D</dt><dd>helm</dd>
@@ -98,8 +151,11 @@
       <dt>Q E</dt><dd>port and starboard broadsides</dd>
       <dt>1 2 3</dt><dd>round, chain, grape</dd>
       <dt>C</dt><dd>crew and cargo</dd>
+      <dt>M</dt><dd>world atlas</dd>
+      <dt>Z</dt><dd>spyglass (hold)</dd>
+      <dt>F</dt><dd>dock, board, salvage</dd>
       <dt>R</dt><dd>serve rum</dd>
-      <dt>Drag</dt><dd>look around</dd>
+      <dt>Esc</dt><dd>pause and settings</dd>
     </dl>
   </div>
 </div>
@@ -108,6 +164,7 @@
   <div class="title-card">
     <h1 id="end-title"></h1>
     <p class="tagline" id="end-text"></p>
+    <dl id="end-legend"></dl>
     <button id="end-again">Sail again</button>
   </div>
 </div>

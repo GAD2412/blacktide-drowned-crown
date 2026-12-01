@@ -27,6 +27,7 @@ export const LIVERIES = {
   player: { band: '#2e2521', trim: '#c99a52', stripe: '#a8392f', wood: '#6a4a30', below: '#3b1d17', sail: '#2b2826', sailInk: '#c8402f', flag: '#141110', flagInk: '#e8d5aa' },
   navy: { band: '#1d3a52', trim: '#d9b24c', stripe: '#e8d5aa', wood: '#5a3e26', below: '#6b4a2a', sail: '#efe6d0', sailInk: '#c4512a', flag: '#c4512a', flagInk: '#f3d27a' },
   merchant: { band: '#46552f', trim: '#c9a25a', stripe: '#d8c79b', wood: '#7a5634', below: '#5d3a22', sail: '#efe2c2', sailInk: '#6f7f3e', flag: '#3f6b4c', flagInk: '#efe3c0' },
+  pirate: { band: '#3a1714', trim: '#d9b24c', stripe: '#e8d5aa', wood: '#5a3426', below: '#2a1210', sail: '#8f2a22', sailInk: '#141110', flag: '#8f2a22', flagInk: '#141110' },
   ghost: { band: '#1d2a2a', trim: '#6fb7a8', stripe: '#9fd8c8', wood: '#2e3634', below: '#141c1c', sail: '#5f8f86', sailInk: '#4fe0c0', flag: '#1a2424', flagInk: '#7ff0d6' },
 };
 
@@ -271,6 +272,46 @@ function drawEmblem(g, kind, color, cx, cy, s) {
       g.lineTo(Math.cos(a) * s * (i % 2 ? 0.62 : 0.78), Math.sin(a) * s * (i % 2 ? 0.62 : 0.78));
       g.stroke();
     }
+  } else if (kind === 'blades') {
+    // two cutlasses crossed under a star
+    for (const sgn of [-1, 1]) {
+      g.save();
+      g.rotate(sgn * 0.75);
+      g.beginPath();
+      g.moveTo(0, -s * 0.8);
+      g.quadraticCurveTo(s * 0.14 * sgn, 0, 0, s * 0.55);
+      g.stroke();
+      g.fillRect(-s * 0.22, s * 0.5, s * 0.44, s * 0.08);
+      g.restore();
+    }
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+      const r = i % 2 ? s * 0.08 : s * 0.2;
+      g.lineTo(Math.cos(a) * r, -s * 0.78 + Math.sin(a) * r);
+    }
+    g.fill();
+  } else if (kind === 'kraken') {
+    // a round head and six curling arms
+    g.beginPath();
+    g.ellipse(0, -s * 0.35, s * 0.3, s * 0.36, 0, 0, Math.PI * 2);
+    g.fill();
+    for (let i = 0; i < 6; i++) {
+      const x0 = -s * 0.28 + i * s * 0.112;
+      const dir = i < 3 ? -1 : 1;
+      g.beginPath();
+      g.moveTo(x0, -s * 0.1);
+      g.bezierCurveTo(x0 + dir * s * 0.1, s * 0.3, x0 + dir * s * 0.55, s * 0.35, x0 + dir * s * 0.45, s * 0.1);
+      g.stroke();
+    }
+  } else if (kind === 'hourglass') {
+    g.beginPath();
+    g.moveTo(-s * 0.4, -s * 0.7); g.lineTo(s * 0.4, -s * 0.7); g.lineTo(0, 0); g.lineTo(s * 0.4, s * 0.7); g.lineTo(-s * 0.4, s * 0.7); g.lineTo(0, 0);
+    g.closePath();
+    g.stroke();
+    g.beginPath(); g.moveTo(-s * 0.2, s * 0.68); g.lineTo(0, s * 0.3); g.lineTo(s * 0.2, s * 0.68); g.fill();
+    g.fillRect(-s * 0.5, -s * 0.78, s, s * 0.08);
+    g.fillRect(-s * 0.5, s * 0.7, s, s * 0.08);
   } else if (kind === 'wren') {
     g.beginPath();
     g.ellipse(0, 0, s * 0.5, s * 0.28, -0.3, 0, Math.PI * 2);

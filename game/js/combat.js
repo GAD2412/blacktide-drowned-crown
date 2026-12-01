@@ -126,15 +126,15 @@ export function stepBalls(balls, ships, dt, onHit, onSplash) {
 }
 
 /** Apply one ball's damage. Returns {hull, sail, crew} actually dealt. */
-export function applyHit(ship, ammoId, raking) {
+export function applyHit(ship, ammoId, raking, swivels = false, bonus = 1) {
   const a = CANNON.ammo[ammoId];
   const m = raking ? CANNON.rakingMultiplier : 1;
   const armour = ship.upgrades?.hull ? 0.85 : 1;
-  const hull = a.hull * m * armour;
+  const hull = a.hull * m * armour * bonus;
   ship.hull = Math.max(0, ship.hull - hull);
   const sail = a.sail * m;
   ship.sailHealth = Math.max(0, ship.sailHealth - sail);
-  ship.wounds = (ship.wounds ?? 0) + a.crew * m;
+  ship.wounds = (ship.wounds ?? 0) + a.crew * m * (ammoId === 'grape' && swivels ? 2 : 1);
   let crew = 0;
   while (ship.wounds >= 1) {
     ship.wounds -= 1;
@@ -144,9 +144,12 @@ export function applyHit(ship, ammoId, raking) {
   return { hull, sail, crew };
 }
 
-/** A merchant strikes her colours when beaten; warships and the Crown fight on. */
-export function shouldStrike(ship) {
-  if (ship.kind !== 'merchant' || ship.struck) return false;
+/** A merchant strikes her colours when beaten; warships and the Crown fight on, unless the captain's name breaks them. */
+export function shouldStrike(ship, rank = 0) {
+  if (ship.struck) return false;
   const crew = ship.crew.gunners + ship.crew.riggers + ship.crew.carpenters;
-  return ship.hull < ship.hullMax * 0.35 || crew < 6;
+  // a feared flag breaks them sooner: merchants at half hull for a Scourge, cutters for a Terror
+  if (ship.kind === 'merchant') return ship.hull < ship.hullMax * (rank >= 3 ? 0.5 : 0.35) || crew < 6;
+  if (ship.kind === 'navy' && ship.cls === 'cutter' && rank >= 4) return ship.hull < ship.hullMax * 0.3;
+  return false;
 }

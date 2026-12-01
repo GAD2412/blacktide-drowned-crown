@@ -9,7 +9,21 @@ import { CANNON } from './config.js';
 export const TELEGRAPH = 0.9; // seconds an enemy's arc glows before her guns fire
 
 export function makeBrain(ship) {
-  return { mode: 'patrol', cx: ship.x, cz: ship.z, orbit: Math.atan2(ship.x, ship.z), telegraph: null, provoked: false };
+  const b = { mode: 'patrol', cx: ship.x, cz: ship.z, orbit: Math.atan2(ship.x, ship.z), telegraph: null, provoked: !!ship.hunter, peaceful: false, aggro: ship.hunter ? 900 : ship.kind === 'pirate' ? 420 : 330 };
+  if (ship.route) Object.assign(b, { mode: 'route', route: ship.route, leg: 1 });
+  return b;
+}
+
+/** The next waypoint of a lane ship; advances when close. Null at the end of the lane. */
+export function routeTarget(brain, ship) {
+  const r = brain.route;
+  let wp = r[brain.leg];
+  if (Math.hypot(wp.x - ship.x, wp.z - ship.z) < 45) {
+    brain.leg++;
+    if (brain.leg >= r.length) return null;
+    wp = r[brain.leg];
+  }
+  return wp;
 }
 
 function steerTo(ship, desired) {
@@ -32,9 +46,9 @@ function broadsideHeading(ship, tx, tz, wind) {
  * One decision tick. Returns {fire: side} when the guns should go off this frame,
  * {telegraph: side} while they are being run out, or null.
  */
-export function thinkEnemy(ship, brain, player, wind, dt) {
+export function thinkEnemy(ship, brain, player, wind, dt, rank = 0, leader = null) {
   if (!ship.alive) return null;
-  if (ship.struck || shouldStrike(ship)) {
+  if (ship.struck || shouldStrike(ship, rank)) {
     ship.struck = true;
     ship.helm = 0;
     ship.sail = 0;
@@ -44,8 +58,24 @@ export function thinkEnemy(ship, brain, player, wind, dt) {
   const dx = player.x - ship.x;
   const dz = player.z - ship.z;
   const d = Math.hypot(dx, dz);
-  if (brain.mode === 'patrol' && (d < 330 || brain.provoked)) brain.mode = 'engage';
-  if (brain.mode === 'engage' && d > 700) brain.mode = 'patrol';
+  const calm = brain.peaceful && !brain.provoked;
+  if ((brain.mode === 'patrol' || brain.mode === 'route') && !calm && (d < brain.aggro || brain.provoked)) brain.mode = 'engage';
+  if (brain.mode === 'engage' && d > Math.max(700, brain.aggro + 200)) brain.mode = brain.route ? 'route' : 'patrol';
+  // a Guild merchant on the lane runs from a known pirate rather than fight
+  if (brain.route && ship.kind === 'merchant' && brain.mode === 'engage' && !brain.provoked) brain.mode = 'flee';
+  if (brain.mode === 'flee' && brain.route && d > 520) brain.mode = 'route';
+  if (brain.mode === 'route') {
+    // an escort keeps station on her charge's quarter; the charge follows the lane
+    const wp = leader && leader.alive ? { x: leader.x - Math.sin(leader.heading) * 50 + Math.cos(leader.heading) * 30, z: leader.z - Math.cos(leader.heading) * 50 - Math.sin(leader.heading) * 30 } : routeTarget(brain, ship);
+    if (!wp) {
+      brain.arrived = true;
+      return null;
+    }
+    steerTo(ship, Math.atan2(wp.x - ship.x, wp.z - ship.z));
+    ship.sail = leader ? (Math.hypot(wp.x - ship.x, wp.z - ship.z) > 40 ? 3 : 2) : 2;
+    brain.telegraph = null;
+    return null;
+  }
   if (ship.kind === 'merchant' && ship.hull < ship.hullMax * 0.6 && brain.mode === 'engage') brain.mode = 'flee';
   if (!player.alive) brain.mode = 'patrol';
 

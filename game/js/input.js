@@ -6,6 +6,7 @@ export function createInput(el) {
   const taps = new Set();
   const mouse = { dx: 0, dy: 0, wheel: 0, dragging: false, clicks: [] };
   addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLInputElement && e.target.type === 'text') return; // typing a name
     if (['Tab', 'Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
     if (!down.has(e.code)) taps.add(e.code);
     down.add(e.code);

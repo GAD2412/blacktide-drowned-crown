@@ -31,6 +31,7 @@ export function createArc(scene) {
     uOpacity: { value: 0 },
     uPulse: { value: 0 },
     uFill: { value: 1 },
+    uRadial: { value: 1 },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms,
@@ -55,7 +56,7 @@ export function createArc(scene) {
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uColor; uniform float uReady, uOpacity, uPulse, uTime, uRange, uInner, uFill;
+      uniform vec3 uColor; uniform float uReady, uOpacity, uPulse, uTime, uRange, uInner, uFill, uRadial;
       varying vec2 vPolar;
       varying float vMetres;
       // a line about 'px' pixels wide, d being the distance from it in any unit
@@ -63,7 +64,7 @@ export function createArc(scene) {
       void main() {
         float r = vPolar.y;
         float side = abs(vPolar.x);
-        float edges = max(hair(1.0 - side, 2.2), hair(1.0 - r, 2.6));
+        float edges = max(hair(1.0 - side, 2.2) * uRadial, hair(1.0 - r, 2.6));
         // soundings every 25 m, dashed like a chart's range rings
         float ringD = (fract(vMetres / 25.0 + 0.5) - 0.5) * 25.0;
         float dash = step(0.45, fract(vPolar.x * 9.0));
@@ -110,7 +111,7 @@ export function createArc(scene) {
       used = 0;
       nDots = 0;
     },
-    /** Draw one arc this frame. style: 'ready' | 'reload' | 'raking' | 'enemy' */
+    /** Draw one arc this frame. style: 'ready' | 'reload' | 'raking' | 'enemy' | 'maelstrom' | 'lantern' (a whole ring when arc.half is PI) */
     draw(arc, style, ready, t, opacity = 1) {
       if (used >= pool.length) pool.push(make());
       const m = pool[used++];
@@ -124,9 +125,11 @@ export function createArc(scene) {
       u.uRange.value = arc.range;
       u.uReady.value = ready;
       u.uOpacity.value = opacity;
-      u.uPulse.value = style === 'raking' || style === 'enemy' ? 1 : 0;
-      u.uFill.value = style === 'enemy' ? 1.4 : 1;
-      u.uColor.value.set(style === 'raking' ? 0x5ef0d0 : style === 'enemy' ? 0xff4a2a : style === 'reload' ? 0xd07a4a : 0xffc04a);
+      const ring = style === 'maelstrom' || style === 'lantern';
+      u.uPulse.value = style === 'raking' || style === 'enemy' || ring ? 1 : 0;
+      u.uFill.value = style === 'enemy' ? 1.4 : ring ? 2.6 : 1;
+      u.uRadial.value = arc.half > 3 ? 0 : 1;
+      u.uColor.value.set(style === 'raking' ? 0x5ef0d0 : style === 'enemy' ? 0xff4a2a : style === 'reload' ? 0xd07a4a : style === 'maelstrom' ? 0x3ff0c8 : style === 'lantern' ? 0xffa040 : 0xffc04a);
     },
     /** Dotted flight of each gun's ball on this side, laid by aimGun() at its true lay. */
     paths(ship, arc, guns, style, t) {

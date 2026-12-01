@@ -14,7 +14,7 @@ const CLASSES = {
   galleon: { masts: [[0.72, 25], [0.48, 30], [0.22, 22]], tiers: 3, freeboard: 3.6, castle: 5.2, draft: 3.0, fat: 1.1 },
 };
 
-const EMBLEM = { player: 'blacktide', navy: 'ember', merchant: 'wren', ghost: 'ghost' };
+const EMBLEM = { player: 'blacktide', navy: 'ember', merchant: 'wren', ghost: 'ghost', pirate: 'blades' };
 
 /** Half-beam, deck height and keel depth at station t (0 stern .. 1 bow). */
 function stationShape(t, L, B, cls) {
@@ -228,7 +228,7 @@ export function buildShip(spec) {
   const sails = [];
   const yards = [];
   const sailMat = new THREE.MeshStandardMaterial({
-    map: sailTexture(livery, EMBLEM[spec.kind] ?? null, ghost, L * 3),
+    map: sailTexture(livery, spec.flag ?? EMBLEM[spec.kind] ?? null, ghost, L * 3),
     side: THREE.DoubleSide,
     roughness: 0.92,
     transparent: ghost,
@@ -365,7 +365,7 @@ export function buildShip(spec) {
   const flagGeo = new THREE.PlaneGeometry(3.6, 2.2, 12, 6);
   flagGeo.translate(-1.8, 0, 0);
   flagGeo.userData.base = Float32Array.from(flagGeo.attributes.position.array);
-  const flag = new THREE.Mesh(flagGeo, new THREE.MeshStandardMaterial({ map: flagTexture(livery, spec.kind === 'merchant' ? 'stripes' : EMBLEM[spec.kind]), side: THREE.DoubleSide, roughness: 0.9 }));
+  const flag = new THREE.Mesh(flagGeo, new THREE.MeshStandardMaterial({ map: flagTexture(livery, spec.kind === 'merchant' ? 'stripes' : spec.flag ?? EMBLEM[spec.kind]), side: THREE.DoubleSide, roughness: 0.9 }));
   const flagPivot = new THREE.Group();
   flagPivot.position.set(0, mainTop.y + 0.9, mainTop.z);
   flagPivot.add(flag);

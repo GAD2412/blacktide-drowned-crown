@@ -2,7 +2,7 @@
 // wind vane and the weather-gauge bezel) and the inked chart of the isles (north-up).
 // Chart frame: north is +z; with the camera astern, +x lies to port, so east is -x.
 
-import { ISLANDS, PORT_POINT, CROWN_MONUMENT } from './world.js';
+import { ISLANDS, PORT_POINTS, CROWN_MONUMENT } from './world.js';
 import { WORLD } from './config.js';
 
 const INK = '#2a1d12';
@@ -19,7 +19,7 @@ function islandOutline(isl, steps = 48) {
 }
 
 /** Paint the whole chart once; the corner view crops it around the ship. */
-export function paintChart(size = 1400) {
+export function paintChart(size = 1400, labels = true) {
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const g = c.getContext('2d');
@@ -49,9 +49,11 @@ export function paintChart(size = 1400) {
   g.font = `italic ${Math.round(size * 0.026)}px Georgia, serif`;
   g.fillStyle = 'rgba(16,60,76,0.7)';
   g.textAlign = 'center';
-  g.fillText('The Drowned Reach', size / 2, Y(1080));
-  g.fillText('Emerald Shoals', X(560), Y(120));
-  g.fillText('Shattered Reef', X(-760), Y(-30));
+  if (labels) {
+    g.fillText('The Drowned Reach', size / 2, Y(1080));
+    g.fillText('Emerald Shoals', X(560), Y(120));
+    g.fillText('Shattered Reef', X(-760), Y(-30));
+  }
   // soundings
   g.font = `${Math.round(size * 0.011)}px Georgia, serif`;
   g.fillStyle = 'rgba(42,29,18,0.4)';
@@ -91,7 +93,7 @@ export function paintChart(size = 1400) {
   }
   // harbour anchor and the stone crown
   g.font = `${Math.round(size * 0.022)}px Georgia, serif`;
-  g.fillText('⚓', X(PORT_POINT.x), Y(PORT_POINT.z) + 6);
+  for (const pp of Object.values(PORT_POINTS)) g.fillText('⚓', X(pp.x), Y(pp.z) + 6);
   g.strokeStyle = 'rgba(16,60,76,0.9)';
   g.lineWidth = 2;
   g.beginPath();
