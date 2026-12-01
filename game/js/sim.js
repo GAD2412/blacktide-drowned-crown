@@ -76,7 +76,7 @@ export function sailPolar(heading, windDir) {
 export function targetSpeed(ship, wind) {
   const sailSet = [0, 0.38, 0.72, 1][ship.sail];
   const canvas = 0.35 + 0.65 * ship.sailHealth;
-  return ship.maxSpeed * wind.strength * sailPolar(ship.heading, wind.dir) * sailSet * canvas * riggerFactor(ship) * cargoSpeedFactor(ship);
+  return ship.maxSpeed * wind.strength * sailPolar(ship.heading, wind.dir) * sailSet * canvas * riggerFactor(ship) * cargoSpeedFactor(ship) * (ship.tideDrag ?? 1);
 }
 
 /** Advance one ship by dt seconds. Returns nothing; mutates the record. */
@@ -98,7 +98,7 @@ export function stepShip(ship, wind, dt) {
   ship.z += fz * ship.speed * dt;
   ship.reload.port = Math.max(0, ship.reload.port - dt);
   ship.reload.starboard = Math.max(0, ship.reload.starboard - dt);
-  repairStep(ship, dt);
+  repairStep(ship, dt, (ship.tideDrag ?? 1) < 1 ? 0 : 1); // no carpenter patches a seam in the black water
 }
 
 /** Keep ships off the rocks and inside the chart. Returns the impact speed (0 when clear). */

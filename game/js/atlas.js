@@ -152,6 +152,18 @@ export function drawAtlas(out, st) {
     g.restore();
   }
 
+  // the black tide where ships went down
+  for (const pool of st.tide ?? []) {
+    const [x, y] = P(pool.x, pool.z);
+    g.fillStyle = 'rgba(8,24,22,0.78)';
+    g.strokeStyle = 'rgba(40,200,170,0.9)';
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.arc(x, y, Math.max(3, R(pool.r)), 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+  }
+
   // the track the Blacktide has sailed
   if (st.track.length > 1) {
     g.save();

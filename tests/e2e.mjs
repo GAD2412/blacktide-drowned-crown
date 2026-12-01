@@ -163,6 +163,7 @@ try {
   const after2 = await G(() => ({ gold: window.__blacktide.player.cargo.gold, frags: window.__blacktide.campaign.fragments }));
   check(after2.gold > gold0, `the strongbox is aboard (${gold0} -> ${after2.gold} gold)`);
   check(after2.frags === 1, 'the first chart fragment is recovered');
+  check(await G(() => window.__blacktide.tide.pools.length === 0), 'a prize boarded leaves the sea clean: no black tide');
 
   // The rest of the voyage: sink the frigate and the patrol, the Reach opens, sink the Crown.
   for (const id of ['sovereign', 'cutter-a', 'cutter-b']) {
@@ -173,6 +174,29 @@ try {
     }, id);
     await wait(250);
   }
+  // The black tide: three sinkings stain the sea, the Crown drinks it, and the black water drags.
+  const tide = await G(() => {
+    const g = window.__blacktide;
+    const c = g.enemies.find((e) => e.ship.id === 'crown').ship;
+    return { pools: g.tide.pools.length, level: g.tide.level, crownMax: c.hullMax, base: c.baseHull ?? c.hullMax };
+  });
+  check(tide.pools >= 1 && tide.level > 0, `sinkings leave black water (${tide.pools} stains, level ${(tide.level * 100).toFixed(0)}%)`);
+  check(tide.crownMax > tide.base, `the Crown drinks the tide (${Math.round(tide.base)} -> ${Math.round(tide.crownMax)} hull)`);
+  check(await page.isVisible('#tide-line'), 'the Black Tide meter shows on the HUD');
+  const drag = await G(async () => {
+    const g = window.__blacktide;
+    const p = g.player;
+    const pool = g.tide.pools[0];
+    Object.assign(p, { x: pool.x + 200, z: pool.z, sail: 3 });
+    await new Promise((r) => setTimeout(r, 1200));
+    const outside = p.tideDrag;
+    Object.assign(p, { x: pool.x, z: pool.z });
+    const hull0 = p.hull;
+    await new Promise((r) => setTimeout(r, 1200));
+    return { outside, inside: p.tideDrag, leak: hull0 - p.hull, flag: p.inTide, hud: document.getElementById('tide-line').classList.contains('inside') };
+  });
+  check(drag.outside === 1 && drag.inside < 1 && drag.leak > 0 && drag.flag && drag.hud, `inside the black water the Blacktide drags (x${drag.inside}) and leaks (${drag.leak.toFixed(1)} hull)`);
+  await G(() => Object.assign(window.__blacktide.player, { hull: window.__blacktide.player.hullMax, x: 0, z: 0 }));
   const reach = await G(() => ({ open: window.__blacktide.campaign.reachOpen, frags: window.__blacktide.campaign.fragments, crownAwake: !window.__blacktide.enemies.find((e) => e.ship.id === 'crown').dormant }));
   check(reach.frags === 3 && reach.open && reach.crownAwake, 'three fragments open the Drowned Reach and wake the Crown');
   await G(() => {

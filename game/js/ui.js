@@ -110,6 +110,11 @@ export function createUI(audio) {
       $('powder-line').textContent = `${Math.floor(p.cargo.powder)} kegs of powder`;
       const L = g.legend;
       $('rank-title').textContent = RANKS[L.rank].title;
+      const tl = g.tide?.level ?? 0;
+      $('tide-line').classList.toggle('hidden', !g.tide?.pools.length);
+      $('tide-line').classList.toggle('inside', !!p.inTide);
+      $('tide-line').style.setProperty('--tide', `${Math.round(tl * 100)}%`);
+      $('tide-text').textContent = `Black Tide ${Math.round(tl * 100)}% · the Crown +${Math.round(tl * 40)}% hull${p.inTide ? ' · you drag and leak' : ''}`;
       $('infamy-num').textContent = `${L.infamy} infamy`;
       $('bounty-num').textContent = L.bounty ? `· ${L.bounty}g on your head` : '';
       // the ledger: the watch bill and the hold at a glance

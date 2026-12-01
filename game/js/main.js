@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { PLAYER_SHIP, CANNON } from './config.js';
 import { makeShip, stepShip, collideIslands, collideShips, stepGauge, stepWind, sailPolar, wrapAngle, forward, mulberry32 } from './sim.js';
 import { fireBroadside, stepBalls, applyHit, broadsideArc } from './combat.js';
+import { makeTide, spill, stepTide, tideOn, feedCrown, crownBonus } from './blacktide.js';
 import { serveRum, crewCount, gunsManned } from './crew.js';
 import { makeBrain, thinkEnemy } from './ai.js';
 import { ENCOUNTERS, makeCampaign, onShipDefeated, objective, currentBrief } from './progress.js';
@@ -78,6 +79,7 @@ const g = {
   found: new Set(['saltmere']),
   track: [],
   bossState: makeBoss(),
+  tide: makeTide(),
   boss: null,
   convoyT: 25,
   flag: 'blacktide',
@@ -140,6 +142,7 @@ function newVoyage(quiet = false) {
   g.found = new Set(['saltmere']);
   g.track = [];
   g.bossState = makeBoss();
+  g.tide = makeTide();
   g.salvaged = new Set();
   g.convoyT = 40;
   flotsam.clear();
@@ -289,6 +292,12 @@ function defeat(e, how) {
     g.player.cargo.gold += prize;
     ui.toast(`${s.name} goes down. ${prize} gold from the wreckage`, 'gold');
     flotsam.spawn(s.x, s.z, 3);
+    // a sinking stains the sea; the Crown herself goes down clean
+    if (s.kind !== 'ghost') {
+      spill(g.tide, s.x, s.z);
+      const lvl = stepTide(g.tide, 0);
+      setTimeout(() => ui.banner('The sea runs black', `The ${s.name} bleeds black water. Black Tide ${Math.round(lvl * 100)}%: the Crown drinks it`, 'event tide'), 1400);
+    }
   } else {
     g.legend.counts.prizes++;
     feat('prize');
@@ -391,6 +400,14 @@ function simStep(dt) {
   if (p.alive && g.state === 'play') {
     p.helm = (input.held('KeyA', 'ArrowLeft') ? 1 : 0) - (input.held('KeyD', 'ArrowRight') ? 1 : 0);
   }
+  // the black tide: stains spread, the Crown drinks the rise, and any hull inside drags and leaks
+  stepTide(g.tide, dt);
+  const crownE = g.enemies.find((e) => e.ship.kind === 'ghost');
+  if (crownE) feedCrown(g.tide, crownE.ship);
+  g.bossState.swell = 1 + crownBonus(g.tide);
+  const wasIn = p.inTide;
+  p.inTide = tideOn(g.tide, p, dt);
+  if (p.inTide && !wasIn) ui.toast('Black water: the hull drags and leaks', 'bad');
   stepShip(p, g.wind, dt);
   const impact = collideIslands(p, world.colliders);
   if (impact > 3) {
@@ -420,6 +437,7 @@ function simStep(dt) {
     const act = thinkEnemy(s, e.brain, p, g.wind, dt, g.legend.rank, lead);
     e.telegraph = act?.telegraph ?? null;
     if (act?.fire) fireFrom(s, act.fire, false);
+    s.inTide = tideOn(g.tide, s, dt);
     stepShip(s, g.wind, dt);
     collideIslands(s, world.colliders);
     collideShips(p, s);
@@ -490,6 +508,8 @@ function drawArcs(t) {
   for (const e of g.enemies) {
     if (e.telegraph && e.ship.alive) arcs.draw(broadsideArc(e.ship, e.telegraph), 'enemy', 1, t, 0.8);
   }
+  // the black tide under everything else
+  for (const pool of g.tide.pools) arcs.draw({ x: pool.x, z: pool.z, angle: 0, half: Math.PI, inner: 0.5, range: pool.r }, 'tide', 1, t, 0.95);
   // the Crown's rings fill as they come due
   for (const z of g.bossState.zones) arcs.draw({ x: z.x, z: z.z, angle: 0, half: Math.PI, inner: 0.5, range: z.r }, z.kind, z.t / z.T, t, 1);
   arcs.end();
@@ -607,6 +627,7 @@ function atlasState() {
   return {
     legend: g.legend,
     track: g.track,
+    tide: g.tide.pools,
     found: g.found,
     fragments: g.campaign.fragments,
     contracts: g.contracts.active,
@@ -680,7 +701,7 @@ function sailLabels() {
     if (tagPos.z > 1 || Math.abs(tagPos.x) > 0.92 || tagPos.y > 0.9 || tagPos.y < -0.7) continue;
     const calm = s.struck || (e.brain.peaceful && !e.brain.provoked);
     const what = s.struck ? 'colours struck' : s.kind === 'ghost' ? 'ghost galleon' : s.hunter ? 'pirate hunter' : s.kind === 'pirate' ? 'rival pirate' : s.kind === 'merchant' ? 'merchantman' : 'navy ' + s.cls;
-    out.push({ x: (tagPos.x * 0.5 + 0.5) * innerWidth, y: (0.5 - tagPos.y * 0.5) * innerHeight, name: s.name, note: `${what} · ${Math.round(d)} m${s.struck ? '' : ` · hull ${Math.round((100 * s.hull) / s.hullMax)}%`}`, kind: calm ? 'calm' : '' });
+    out.push({ x: (tagPos.x * 0.5 + 0.5) * innerWidth, y: (0.5 - tagPos.y * 0.5) * innerHeight, name: s.name, note: `${s.inTide ? 'in the black tide · ' : ''}${what} · ${Math.round(d)} m${s.struck ? '' : ` · hull ${Math.round((100 * s.hull) / s.hullMax)}%`}`, kind: s.inTide ? 'tide' : calm ? 'calm' : '' });
     if (out.length >= 4) break;
   }
   return out;
@@ -703,7 +724,7 @@ function updateFocus() {
   if (best) {
     const s = best.ship;
     best.label = `${s.name}${s.captain ? ` · ${s.captain}` : ''}`;
-    best.note = s.kind === 'ghost' && !best.telegraph ? `Weak point: the lantern-heart at her stern · ${Math.round(best.dist)} m` : s.route && best.brain.peaceful && !best.brain.provoked ? `${s.kind === 'merchant' ? 'Guild merchant on the lane' : 'Convoy escort'}, not looking for a fight · ${Math.round(best.dist)} m` : s.struck ? 'Colours struck. Come alongside and press F to board' : best.telegraph ? 'Running out her guns!' : p.gauge > s.gauge && p.gauge > 0.05 ? 'You hold the weather gauge' : s.gauge > 0.05 ? 'She holds the weather gauge' : `${Math.round(best.dist)} m off`;
+    best.note = s.kind === 'ghost' && !best.telegraph ? `Weak point: the lantern-heart at her stern · ${Math.round(best.dist)} m` : s.route && best.brain.peaceful && !best.brain.provoked ? `${s.kind === 'merchant' ? 'Guild merchant on the lane' : 'Convoy escort'}, not looking for a fight · ${Math.round(best.dist)} m` : s.struck ? 'Colours struck. Board her (F): a prize leaves the sea clean' : best.telegraph ? 'Running out her guns!' : p.gauge > s.gauge && p.gauge > 0.05 ? 'You hold the weather gauge' : s.gauge > 0.05 ? 'She holds the weather gauge' : `${Math.round(best.dist)} m off`;
   }
   g.focusFoe = best;
   // goal marker: the next ship that carries a fragment

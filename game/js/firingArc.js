@@ -32,6 +32,8 @@ export function createArc(scene) {
     uPulse: { value: 0 },
     uFill: { value: 1 },
     uRadial: { value: 1 },
+    uRim: { value: new THREE.Color(0x3ff0c8) },
+    uRimOn: { value: 0 },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms,
@@ -56,7 +58,7 @@ export function createArc(scene) {
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uColor; uniform float uReady, uOpacity, uPulse, uTime, uRange, uInner, uFill, uRadial;
+      uniform vec3 uColor, uRim; uniform float uRimOn, uReady, uOpacity, uPulse, uTime, uRange, uInner, uFill, uRadial;
       varying vec2 vPolar;
       varying float vMetres;
       // a line about 'px' pixels wide, d being the distance from it in any unit
@@ -77,6 +79,10 @@ export function createArc(scene) {
         float a = fill + edges * 0.9 + rings + sweep * 0.8;
         a *= smoothstep(0.0, 0.06, r);
         vec3 col = mix(uColor * 0.6, uColor, loaded);
+        // the black tide: ink in the middle, a cold lantern-green rim that breathes
+        float rim = hair(1.0 - r, 7.0) * (0.75 + 0.25 * sin(uTime * 2.2 + vPolar.x * 12.0));
+        col = mix(col, uRim, rim * uRimOn);
+        a = mix(a, max(a, rim), uRimOn);
         gl_FragColor = vec4(col, a * uOpacity);
         #include <colorspace_fragment>
       }`,
@@ -125,11 +131,13 @@ export function createArc(scene) {
       u.uRange.value = arc.range;
       u.uReady.value = ready;
       u.uOpacity.value = opacity;
-      const ring = style === 'maelstrom' || style === 'lantern';
+      const tide = style === 'tide';
+      const ring = style === 'maelstrom' || style === 'lantern' || tide;
+      u.uRimOn.value = tide ? 1 : 0;
       u.uPulse.value = style === 'raking' || style === 'enemy' || ring ? 1 : 0;
-      u.uFill.value = style === 'enemy' ? 1.4 : ring ? 2.6 : 1;
+      u.uFill.value = tide ? 4.4 : style === 'enemy' ? 1.4 : ring ? 2.6 : 1;
       u.uRadial.value = arc.half > 3 ? 0 : 1;
-      u.uColor.value.set(style === 'raking' ? 0x5ef0d0 : style === 'enemy' ? 0xff4a2a : style === 'reload' ? 0xd07a4a : style === 'maelstrom' ? 0x3ff0c8 : style === 'lantern' ? 0xffa040 : 0xffc04a);
+      u.uColor.value.set(style === 'raking' ? 0x5ef0d0 : style === 'enemy' ? 0xff4a2a : style === 'reload' ? 0xd07a4a : style === 'maelstrom' ? 0x3ff0c8 : style === 'lantern' ? 0xffa040 : tide ? 0x041513 : 0xffc04a);
     },
     /** Dotted flight of each gun's ball on this side, laid by aimGun() at its true lay. */
     paths(ship, arc, guns, style, t) {

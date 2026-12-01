@@ -63,7 +63,7 @@ export function stepBoss(B, crown, player, dt, rand) {
   if (B.timer <= 0) {
     const T = 3;
     const [x, z] = lead(T * 0.85);
-    const zone = { kind: 'maelstrom', x, z, r: 30, t: 0, T };
+    const zone = { kind: 'maelstrom', x, z, r: 30 * (B.swell ?? 1), t: 0, T }; // the black tide swells her whirlpools
     B.zones.push(zone);
     ev.push({ type: 'ring', zone });
     B.timer = B.phase === 2 ? 10 : 7.5;

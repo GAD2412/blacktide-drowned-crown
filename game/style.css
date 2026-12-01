@@ -151,6 +151,10 @@ body.sheet-open #helm-instrument, body.sheet-open #chart-corner, body.sheet-open
 #cargo-table td.act button { display: block; width: 100%; margin: 2px 0; }
 
 /* ——— the legend line, the ledger, the boss bar ——— */
+#tide-line { position: relative; margin: 6px 0 0; padding: 3px 8px 4px; font-size: 14px; color: #e8fff8; background: #0a1c1a; overflow: hidden; }
+#tide-line i { position: absolute; inset: 0 auto 0 0; width: var(--tide, 0%); background: linear-gradient(90deg, #041513, #0f5a4e); }
+#tide-line span { position: relative; }
+#tide-line.inside { box-shadow: inset 0 0 0 2px #3ff0c8; }
 #legend-line { margin: 4px 0 0; font-size: 13px; color: var(--ink-soft); }
 #legend-line b { color: var(--red); font-weight: 700; letter-spacing: 0.02em; }
 #ledger { margin-top: 8px; border-top: 1px solid rgba(42, 29, 18, 0.3); padding-top: 6px; font-size: 13.5px; }
