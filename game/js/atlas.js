@@ -16,10 +16,9 @@ const WATERS = [
 ];
 
 const REGIONS = [
-  ['The Emerald Shoals', 380, 60, 0.03],
-  ['The Ember Strait', 120, -700, 0.03],
-  ['The Drowned Reach', 60, 1000, 0.034],
-  ['Shattered Reef', -760, -40, 0.022],
+  ['The Emerald Shoals', 380, 40, 0.03],
+  ['The Ember Strait', 300, -1010, 0.03],
+  ['The Drowned Reach', 60, 880, 0.034],
 ];
 
 function icon(g, kind, x, y, s, known) {
@@ -96,7 +95,7 @@ export function drawAtlas(out, st) {
     g.font = `italic ${Math.round(W * 0.014)}px Georgia, serif`;
     g.fillStyle = col.replace(/0\.1\d\)/, '0.95)');
     g.textAlign = 'center';
-    g.fillText(label, cx, cy + R(r) * 0.92 + W * 0.018);
+    g.fillText(label, cx, cy - R(r) * 0.92 + W * 0.022);
   }
 
   // dangerous water: the reef's hatching and the fog wall of the Reach
@@ -120,8 +119,8 @@ export function drawAtlas(out, st) {
     g.beginPath(); g.moveTo(ox + 20, fy); g.lineTo(ox + base.canvas.width * s - 20, fy); g.stroke();
     g.font = `italic ${Math.round(W * 0.014)}px Georgia, serif`;
     g.fillStyle = st.reachOpen ? '#1f6f60' : RED;
-    g.textAlign = 'left';
-    g.fillText(st.reachOpen ? 'The fog has parted' : 'Fog wall: the Reach opens to a whole chart', ox + 30, fy - 8);
+    g.textAlign = 'right';
+    g.fillText(st.reachOpen ? 'The fog has parted' : 'Fog wall: the Reach opens to a whole chart', ox + base.canvas.width * s - 30, fy - 8);
     g.restore();
   }
 
@@ -175,7 +174,7 @@ export function drawAtlas(out, st) {
     g.font = `${known ? 'bold ' : 'italic '}${Math.round(W * 0.0135)}px Georgia, serif`;
     g.fillStyle = known ? INK : 'rgba(42,29,18,0.5)';
     g.textAlign = 'center';
-    g.fillText(known ? site.name : 'unknown', x + off[0], y + off[1] + isz * 1.25);
+    g.fillText(known ? site.name : 'unknown', x + off[0], y + off[1] - isz * 0.85);
   }
 
   // contract marks

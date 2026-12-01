@@ -3,6 +3,10 @@
 // meets), then sets window.__shotReady once the moment has played out on its own.
 
 import { onShipDefeated } from './progress.js';
+import { acceptContract } from './trade.js';
+import { addDeed } from './legend.js';
+
+const PORT = { x: -60 + Math.cos(Math.PI * 0.35) * 145, z: -150 + Math.sin(Math.PI * 0.35) * 145 };
 
 function place(ship, x, z, heading, speed) {
   Object.assign(ship, { x, z, heading, speed });
@@ -68,6 +72,77 @@ export function applyShot(name, ctx) {
     // the captain moves a topman to the guns: the book inks the change and shows the old figures
     later(3000, () => document.querySelector('#crew-table button[data-move="riggers:gunners"]').click());
     ready(3500);
+  } else if (name === 'atlas' || name === 'port') {
+    // Mid-voyage: the Blacktide has sailed out to the Lime Rock wreck, taken the Wren, run up the
+    // lane to Rook's Nest and back. She sails that track here in fast time through the same
+    // discovery and legend rules, then the captain opens the Atlas (M) or docks at the Nest.
+    const track = [[PORT.x, PORT.z], [160, -120], [326, -200], [470, 60], [470, 100], [560, 300], [760, 470], [820, 560], [620, 470], [300, 320], [160, 470], [-60, 300], [-300, 160], [-560, 120], [-420, -260]];
+    const w = foe('wren');
+    let k = 0;
+    const leg = () => {
+      if (k >= track.length) return;
+      const [x, z] = track[k++];
+      const [nx, nz] = track[Math.min(k, track.length - 1)];
+      for (let i = 0; i < 8; i++) {
+        place(p, x + ((nx - x) * i) / 8, z + ((nz - z) * i) / 8, Math.atan2(nx - x, nz - z), 6);
+        ctx.stepLivingSea(0.6);
+      }
+      if (k === 4) {
+        w.ship.struck = true;
+        w.ship.alive = false;
+        w.counted = true;
+        w.sinkT = 99;
+        ctx.defeat(w, 'boarded');
+        p.cargo.silk = 6;
+        p.cargo.spice = 10;
+      }
+    };
+    for (let i = 0; i < track.length; i++) leg();
+    for (const id of ['convoy-raid', 'ash-chart', 'jenny']) acceptContract(g.contracts, id);
+    p.cargo.gold = 342;
+    p.hull = 128;
+    for (const e of g.enemies) if (Math.hypot(e.ship.x - p.x, e.ship.z - p.z) < 900 || e.ship.kind === 'pirate') e.seen = true;
+    if (name === 'atlas') {
+      place(p, -420, -260, 2.6, 6);
+      later(1200, () => ctx.openAtlas());
+    } else {
+      const nest = { x: 880 + Math.cos(-2.45) * 129, z: 640 + Math.sin(-2.45) * 129 };
+      place(p, nest.x, nest.z, 0.9, 0.5);
+      p.sail = 1;
+      look(p, 2.2, 70, 0.25);
+      later(1200, () => ctx.dock('rooks'));
+    }
+    ready(2600);
+  } else if (name === 'boss') {
+    // The Maelstrom: the Crown below two-thirds of her hull calls a whirlpool under the Blacktide.
+    for (const id of ['wren', 'sovereign', 'cutter-a', 'cutter-b']) {
+      onShipDefeated(g.campaign, id);
+      const e = foe(id);
+      Object.assign(e, { counted: true, sinkT: 99 });
+      e.ship.alive = false;
+    }
+    addDeed(g.legend, 'sink-navy', { infamy: 380 });
+    const c = foe('crown');
+    c.dormant = false;
+    place(p, 120, 960, 4.4, 6);
+    place(c.ship, 250, 1040, 4.3, 4);
+    c.ship.hull = c.ship.hullMax * 0.6;
+    c.brain.mode = 'engage';
+    look(p, 3.3, 100, 0.3);
+    // wait on the fight itself: the Maelstrom's first ring rises, the Crown fires, the Blacktide answers
+    let fired = false;
+    const poll = setInterval(() => {
+      const z = g.bossState.zones[0];
+      if (z && z.t > 0.6 && !fired) {
+        fired = true;
+        fireFrom(c.ship, 'port', false);
+        later(700, () => remember(fireFrom(p, 'starboard', true), 'starboard'));
+      }
+      if (z && z.t > 2.1) {
+        clearInterval(poll);
+        window.__shotReady = true;
+      }
+    }, 40);
   } else if (name === 'crown') {
     // The chart whole, the Reach open, and the Drowned Crown out of the fog.
     for (const id of ['wren', 'sovereign', 'cutter-a', 'cutter-b']) {

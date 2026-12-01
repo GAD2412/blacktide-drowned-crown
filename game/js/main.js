@@ -87,6 +87,7 @@ const g = {
 window.__blacktide = g; // read by the screenshot and test scripts
 window.__fx = fx;
 window.__camera = camera; // read by tools/closeup.mjs
+window.__flotsam = flotsam;
 
 function spawnPlayer() {
   if (g.rig) scene.remove(g.rig.root);
@@ -797,5 +798,5 @@ spawnPlayer();
 spawnEnemies();
 // title: the camera circles the Blacktide, the card sits to the left
 Object.assign(camera.rig, { yaw: 1.4, pitch: 0.18, dist: 62, side: -24, lockYaw: true });
-if (params.get('shot')) applyShot(params.get('shot'), { g, ui, input, newVoyage, fireFrom, remember, spawnEnemies, camera, sky });
+if (params.get('shot')) applyShot(params.get('shot'), { g, ui, input, newVoyage, fireFrom, remember, spawnEnemies, camera, sky, defeat, deed, dock, openAtlas, stepLivingSea });
 requestAnimationFrame(frame);

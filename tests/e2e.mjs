@@ -92,6 +92,59 @@ try {
   await wait(200);
   check(!(await page.isVisible('#crew-panel')) && (await G(() => window.__blacktide.state === 'play')), 'C closes the book and the voyage resumes');
 
+  // The atlas, the pause menu, a harbour's market and tavern, the spyglass, flotsam and discovery.
+  await page.keyboard.press('KeyM');
+  await wait(200);
+  check(await page.isVisible('#atlas-panel'), 'M unrolls the world atlas');
+  check((await page.textContent('#atlas-league')).includes('Ines'), 'the atlas lists the captains of the isles');
+  await page.keyboard.press('KeyM');
+  await wait(150);
+  check(!(await page.isVisible('#atlas-panel')), 'M rolls it up again');
+  await page.keyboard.press('Escape');
+  await wait(150);
+  check(await page.isVisible('#pause-panel') && (await G(() => window.__blacktide.paused)), 'Esc heaves to: the pause menu');
+  await page.click('#pause-tabs button[data-tab="feats"]');
+  check((await page.textContent('#pause-body')).includes('Weather Gauge'), 'the feats tab lists the feats');
+  await page.keyboard.press('Escape');
+  await wait(150);
+  check(!(await page.isVisible('#pause-panel')), 'Esc sails on');
+  await G(() => {
+    const p = window.__blacktide.player;
+    Object.assign(p, { x: -60 + Math.cos(Math.PI * 0.35) * 145, z: -150 + Math.sin(Math.PI * 0.35) * 145, speed: 0 });
+  });
+  await wait(100);
+  await page.keyboard.press('KeyF');
+  await wait(200);
+  check(await page.isVisible('#port-panel'), 'F alongside Saltmere opens the harbour');
+  const sugar0 = await G(() => window.__blacktide.player.cargo.sugar ?? 0);
+  await page.click('#port-body button[data-buyg="sugar"]');
+  check((await G(() => window.__blacktide.player.cargo.sugar)) === sugar0 + 5, 'the market sells five sugar');
+  await page.click('#port-tabs button[data-tab="tavern"]');
+  await page.click('#port-body button[data-take="sugar-run"]');
+  check(await G(() => window.__blacktide.contracts.active.includes('sugar-run')), 'the tavern board gives a contract');
+  await page.keyboard.press('Escape');
+  await wait(150);
+  check(!(await page.isVisible('#port-panel')), 'Esc casts off');
+  await G(() => Object.assign(window.__blacktide.player, { x: 880 + Math.cos(-2.45) * 129, z: 640 + Math.sin(-2.45) * 129, speed: 0 }));
+  await wait(100);
+  await page.keyboard.press('KeyF');
+  await wait(200);
+  check(!(await page.isVisible('#port-panel')), "Rook's Nest turns away an Unknown Sail");
+  check(await G(() => window.__blacktide.found.has('rooks')), "sailing close discovers Rook's Nest");
+  await page.keyboard.down('KeyZ');
+  await wait(500);
+  const fov = await G(() => window.__camera.cam.fov);
+  check((await page.isVisible('#spyglass')) && fov < 30, `holding Z raises the spyglass (fov ${fov.toFixed(0)})`);
+  await page.keyboard.up('KeyZ');
+  await G(() => {
+    const g = window.__blacktide;
+    const fl = window.__flotsam.items[0];
+    Object.assign(g.player, { x: fl.x, z: fl.z, speed: 0 });
+  });
+  await wait(300);
+  check(await G(() => window.__blacktide.legend.counts.flotsam === 1), 'sailing over flotsam hauls it aboard');
+  await G(() => Object.assign(window.__blacktide.player, { x: 400, z: 0, heading: 0 }));
+
   // Beat the Wren until she strikes, board her and take the strongbox.
   await G(() => {
     const g = window.__blacktide;
