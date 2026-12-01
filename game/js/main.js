@@ -64,6 +64,7 @@ const g = {
   stats: { broadsides: 0, hits: 0, started: 0 },
 };
 window.__blacktide = g; // read by the screenshot and test scripts
+window.__fx = fx;
 
 function spawnPlayer() {
   if (g.rig) scene.remove(g.rig.root);
@@ -89,12 +90,13 @@ function spawnEnemies() {
   }
 }
 
-function newVoyage() {
+function newVoyage(quiet = false) {
   g.campaign = makeCampaign();
   g.balls = [];
   spawnPlayer();
   spawnEnemies();
   g.stats = { broadsides: 0, hits: 0, started: g.time };
+  if (quiet) return;
   ui.toast('Saltmere falls astern. The chart has three missing pieces.');
   setTimeout(() => ui.toast(currentBrief(g.campaign)), 2600);
 }

@@ -7,9 +7,9 @@ import * as THREE from 'three';
 import { LIVERIES, hullTexture, deckTexture, sailTexture, flagTexture, sternTexture, sternEmissive } from './textures.js';
 
 const CLASSES = {
-  brig: { masts: [[0.68, 19], [0.4, 21.5]], tiers: 3, freeboard: 2.5, castle: 1.6, draft: 2.4 },
+  brig: { masts: [[0.68, 19], [0.4, 21.5]], tiers: 3, freeboard: 3.1, castle: 1.7, draft: 2.4 },
   merchant: { masts: [[0.66, 17], [0.38, 18.5]], tiers: 2, freeboard: 2.8, castle: 1.4, draft: 2.6, fat: 1.12 },
-  frigate: { masts: [[0.72, 22], [0.48, 25.5], [0.22, 19]], tiers: 3, freeboard: 3.0, castle: 1.9, draft: 2.8 },
+  frigate: { masts: [[0.72, 22], [0.48, 25.5], [0.22, 19]], tiers: 3, freeboard: 3.5, castle: 1.9, draft: 2.8 },
   cutter: { masts: [[0.56, 19]], tiers: 1, gaffMain: true, freeboard: 1.8, castle: 0.6, draft: 2.0 },
   galleon: { masts: [[0.72, 23], [0.48, 27], [0.22, 20]], tiers: 3, freeboard: 3.4, castle: 3.6, draft: 3.0, fat: 1.08 },
 };
@@ -254,14 +254,14 @@ export function buildShip(spec) {
     mast.castShadow = true;
     body.add(mast);
     const top = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.1, 0.3, 12), woodDark);
-    top.position.set(0, baseY + h * 0.56, st.z);
+    top.position.set(0, baseY + h * 0.47, st.z);
     body.add(top);
     mastTops.push(new THREE.Vector3(0, baseY + h, st.z));
     if (cls.gaffMain) return;
     const tiers = [
-      { w: B * 2.05, h: h * 0.27, y: h * 0.52, lvl: 2 },
-      { w: B * 1.7, h: h * 0.24, y: h * 0.79, lvl: 1 },
-      { w: B * 1.2, h: h * 0.16, y: h * 0.97, lvl: 3 },
+      { w: B * 2.15, h: h * 0.3, y: h * 0.44, lvl: 2 },
+      { w: B * 1.75, h: h * 0.25, y: h * 0.71, lvl: 1 },
+      { w: B * 1.25, h: h * 0.17, y: h * 0.92, lvl: 3 },
     ].slice(0, cls.tiers);
     for (const [k, tier] of tiers.entries()) {
       const pivot = new THREE.Group();

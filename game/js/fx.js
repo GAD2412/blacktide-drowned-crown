@@ -115,7 +115,7 @@ const C = {
 };
 
 export function createFx(scene) {
-  const soft = new Particles(5000, THREE.NormalBlending);
+  const soft = new Particles(7000, THREE.NormalBlending);
   const glow = new Particles(1500, THREE.AdditiveBlending);
   scene.add(soft.points, glow.points);
   const ballGeo = new THREE.SphereGeometry(0.34, 10, 8);
@@ -133,10 +133,11 @@ export function createFx(scene) {
     glow,
     muzzle(x, y, z, dirX, dirZ, ghost = false) {
       const c = ghost ? C.ghost : C.flash;
-      for (let k = 0; k < 3; k++) glow.spawn(x + dirX * k * 0.9, y, z + dirZ * k * 0.9, dirX * 12, 0.5, dirZ * 12, 0.14 + Math.random() * 0.06, 4.5 - k, -10, c, 1.0, 0, 4);
-      for (let k = 0; k < 7; k++) {
-        const s = 3 + Math.random() * 6;
-        soft.spawn(x + dirX * 1.5, y + Math.random(), z + dirZ * 1.5, dirX * s + (Math.random() - 0.5) * 2, 0.8 + Math.random() * 1.4, dirZ * s + (Math.random() - 0.5) * 2, 2.6 + Math.random() * 1.6, 2.5, 3.2, ghost ? C.ghost : C.smoke, 0.55, -0.15, 0.9);
+      for (let k = 0; k < 4; k++) glow.spawn(x + dirX * k * 1.1, y, z + dirZ * k * 1.1, dirX * 14, 0.5, dirZ * 14, 0.12 + Math.random() * 0.08, 6.5 - k, -14, c, 1.0, 0, 4);
+      // a bank of powder smoke rolling out from the port, then drifting downwind
+      for (let k = 0; k < 12; k++) {
+        const s = 2 + Math.random() * 9;
+        soft.spawn(x + dirX * 1.5, y + Math.random() * 1.5, z + dirZ * 1.5, dirX * s + (Math.random() - 0.5) * 3, 0.6 + Math.random() * 1.6, dirZ * s + (Math.random() - 0.5) * 3, 4 + Math.random() * 3, 4.5 + Math.random() * 2, 5.5, ghost ? C.ghost : C.smoke, 0.7, -0.12, 1.1);
       }
       flashLight.position.set(x, y + 2, z);
       flashLight.color.copy(c);
@@ -144,10 +145,11 @@ export function createFx(scene) {
     },
     splash(x, z, big = 1) {
       const y = waveHeight(x, z, t);
-      for (let k = 0; k < 14 * big; k++) {
+      // a tall white column that falls back as spray
+      for (let k = 0; k < 22 * big; k++) {
         const a = Math.random() * Math.PI * 2;
-        const r = Math.random() * 1.8;
-        soft.spawn(x + Math.cos(a) * r * 0.3, y, z + Math.sin(a) * r * 0.3, Math.cos(a) * r, 6 + Math.random() * 7 * big, Math.sin(a) * r, 0.9 + Math.random() * 0.5, 1.4, 1.8, C.spray, 0.85, 14, 0.4);
+        const r = Math.random() * 2.2;
+        soft.spawn(x + Math.cos(a) * r * 0.3, y, z + Math.sin(a) * r * 0.3, Math.cos(a) * r, 7 + Math.random() * 10 * big, Math.sin(a) * r, 1.1 + Math.random() * 0.6, 1.7, 2.2, C.spray, 0.9, 13, 0.35);
       }
       for (let k = 0; k < 8; k++) {
         const a = (k / 8) * Math.PI * 2;
@@ -155,8 +157,8 @@ export function createFx(scene) {
       }
     },
     hit(x, y, z, ghost = false) {
-      for (let k = 0; k < 16; k++) {
-        soft.spawn(x, y, z, (Math.random() - 0.5) * 14, 4 + Math.random() * 8, (Math.random() - 0.5) * 14, 1.1 + Math.random() * 0.6, 0.5 + Math.random() * 0.5, 0, C.wood, 1, 16, 0.3);
+      for (let k = 0; k < 26; k++) {
+        soft.spawn(x, y, z, (Math.random() - 0.5) * 16, 4 + Math.random() * 8, (Math.random() - 0.5) * 14, 1.1 + Math.random() * 0.6, 0.5 + Math.random() * 0.5, 0, C.wood, 1, 16, 0.3);
       }
       for (let k = 0; k < 4; k++) soft.spawn(x, y, z, (Math.random() - 0.5) * 3, 1.5, (Math.random() - 0.5) * 3, 2.2, 3, 2.5, C.darkSmoke, 0.55, -0.3, 0.8);
       glow.spawn(x, y, z, 0, 0, 0, 0.18, 6, -10, ghost ? C.ghost : C.fire, 1, 0, 0);
@@ -168,8 +170,10 @@ export function createFx(scene) {
     /** Foam behind the stern and spray off the bow, proportional to speed. */
     wake(ship, fx, fz, dt) {
       if (!ship.alive || ship.speed < 0.8) return;
-      const rate = ship.speed * 2.2 * dt;
-      for (let k = 0; k < rate; k++) {
+      // about 2 puffs a second per knot of speed, spread over frames by chance
+      let rate = ship.speed * 1.1 * dt;
+      for (; rate > 0; rate -= 1) {
+        if (Math.random() > rate) break;
         const px = -fz, pz = fx;
         for (const side of [-1, 1]) {
           const sx = ship.x - fx * ship.length * 0.48 + px * side * ship.beam * 0.3;

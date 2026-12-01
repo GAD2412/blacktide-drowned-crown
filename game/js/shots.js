@@ -12,7 +12,7 @@ export function applyShot(name, ctx) {
   const { g, ui, newVoyage, fireFrom, remember, camera } = ctx;
   document.getElementById('title-screen').classList.add('hidden');
   ui.showHUD(true);
-  newVoyage();
+  newVoyage(true);
   g.state = 'play';
   const p = g.player;
   camera.rig.lockYaw = true;
@@ -22,13 +22,14 @@ export function applyShot(name, ctx) {
 
   if (name === 'adventure') {
     // Beating out of Saltmere towards Wren Cay, the Gilded Wren hull-up on the horizon.
-    place(p, 150, -40, 1.25, 7);
+    place(p, 150, -40, 1.9, 7.5);
     p.sail = 3;
     const w = foe('wren');
-    place(w.ship, 470, 230, 2.2, 5);
-    camera.rig.yaw = -0.5;
-    camera.rig.pitch = 0.26;
-    camera.rig.dist = 60;
+    const bw = 1.9 - 1.5;
+    place(w.ship, 150 + Math.sin(bw) * 420, -40 + Math.cos(bw) * 420, 2.6, 5);
+    camera.rig.yaw = -0.95;
+    camera.rig.pitch = 0.2;
+    camera.rig.dist = 56;
     ready(5000);
   } else if (name === 'combat') {
     // Off Fort Cinder: the Ember Sovereign on the Blacktide's beam, both running out their guns.
@@ -42,7 +43,7 @@ export function applyShot(name, ctx) {
     camera.rig.pitch = 0.4;
     camera.rig.dist = 70;
     later(1500, () => remember(fireFrom(p, 'port', true), 'port'));
-    ready(2500);
+    ready(2650);
   } else if (name === 'captain') {
     // After the Wren: a battered hull, hands lost, and the ship's book open to rebalance them.
     const w = foe('wren');
