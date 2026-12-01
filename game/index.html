@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BLACKTIDE: The Drowned Crown</title>
+<link rel="stylesheet" href="style.css" />
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="sea"></canvas>
+
+<div id="hud" class="hidden">
+  <section id="log-line" aria-live="polite">
+    <p id="objective"></p>
+    <p id="fragments"></p>
+  </section>
+
+  <section id="helm-instrument">
+    <canvas id="compass" width="220" height="220"></canvas>
+    <p id="point-of-sail"></p>
+  </section>
+
+  <section id="chart-corner">
+    <canvas id="chart" width="300" height="300"></canvas>
+    <p class="chart-caption">Chart of the Blacktide Isles &middot; M to unroll</p>
+  </section>
+
+  <section id="ship-state">
+    <h2 id="ship-name">Blacktide</h2>
+    <div class="gauge-row"><span>Hull</span><div class="rule"><i id="hull-bar"></i></div><b id="hull-num"></b></div>
+    <div class="gauge-row"><span>Canvas</span><div class="rule"><i id="sail-bar"></i></div><b id="sail-num"></b></div>
+    <div class="gauge-row"><span>Hands</span><div class="rule"><i id="crew-bar"></i></div><b id="crew-num"></b></div>
+    <div class="gauge-row"><span>Morale</span><div class="rule"><i id="morale-bar"></i></div><b id="morale-num"></b></div>
+    <p id="sail-set"></p>
+  </section>
+
+  <section id="gun-deck">
+    <div class="battery" id="battery-port"><span class="side">Port &middot; Q</span><div class="pips"></div></div>
+    <div id="ammo-rack">
+      <button data-ammo="round" title="1">Round</button>
+      <button data-ammo="chain" title="2">Chain</button>
+      <button data-ammo="grape" title="3">Grape</button>
+      <p id="powder-line"></p>
+    </div>
+    <div class="battery" id="battery-starboard"><span class="side">E &middot; Starboard</span><div class="pips"></div></div>
+  </section>
+
+  <p id="prompt"></p>
+  <ol id="toasts"></ol>
+  <section id="foe-card" class="hidden">
+    <h3 id="foe-name"></h3>
+    <div class="rule"><i id="foe-hull"></i></div>
+    <p id="foe-note"></p>
+  </section>
+</div>
+
+<div id="crew-panel" class="sheet hidden" role="dialog" aria-label="Crew and cargo">
+  <header><h2>Ship's book</h2><p>Who works where, and what the hold carries. The sea slows while you write.</p></header>
+  <div class="sheet-cols">
+    <div>
+      <h3>Watch bill</h3>
+      <table id="crew-table"></table>
+      <p class="note" id="crew-effects"></p>
+    </div>
+    <div>
+      <h3>The hold</h3>
+      <table id="cargo-table"></table>
+      <p class="note" id="cargo-effects"></p>
+    </div>
+  </div>
+  <footer><span>C or Tab closes the book</span><button id="crew-close">Close the book</button></footer>
+</div>
+
+<div id="port-panel" class="sheet hidden" role="dialog" aria-label="Saltmere harbour">
+  <header><h2>Saltmere harbour</h2><p id="port-purse"></p></header>
+  <div class="sheet-cols">
+    <div><h3>Chandler and shipwright</h3><table id="port-trade"></table></div>
+    <div><h3>Refits</h3><table id="port-refits"></table></div>
+  </div>
+  <footer><span>F or Esc casts off</span><button id="port-close">Cast off</button></footer>
+</div>
+
+<div id="loot-panel" class="sheet narrow hidden" role="dialog" aria-label="Plunder">
+  <header><h2 id="loot-title">She strikes her colours</h2><p>The hold can take one prize before her crew scuttles the rest.</p></header>
+  <div id="loot-choices"></div>
+</div>
+
+<div id="title-screen">
+  <div class="title-card">
+    <h1>Blacktide</h1>
+    <p class="subtitle">The Drowned Crown</p>
+    <p class="tagline">Every fortune has a tide. Every captain has a price.</p>
+    <button id="set-sail">Set sail</button>
+    <dl class="keys">
+      <dt>A D</dt><dd>helm</dd>
+      <dt>W S</dt><dd>make or shorten sail</dd>
+      <dt>Q E</dt><dd>port and starboard broadsides</dd>
+      <dt>1 2 3</dt><dd>round, chain, grape</dd>
+      <dt>C</dt><dd>crew and cargo</dd>
+      <dt>R</dt><dd>serve rum</dd>
+      <dt>Drag</dt><dd>look around</dd>
+    </dl>
+  </div>
+</div>
+
+<div id="end-screen" class="hidden">
+  <div class="title-card">
+    <h1 id="end-title"></h1>
+    <p class="tagline" id="end-text"></p>
+    <button id="end-again">Sail again</button>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
