@@ -112,6 +112,7 @@ const C = {
   wood: new THREE.Color(0.42, 0.28, 0.16),
   fire: new THREE.Color(1.0, 0.45, 0.12),
   ghost: new THREE.Color(0.35, 1.0, 0.85),
+  ghostSmoke: new THREE.Color(0.42, 0.55, 0.52),
 };
 
 export function createFx(scene) {
@@ -137,7 +138,7 @@ export function createFx(scene) {
       // a bank of powder smoke rolling out from the port, then drifting downwind
       for (let k = 0; k < 12; k++) {
         const s = 2 + Math.random() * 9;
-        soft.spawn(x + dirX * 1.5, y + Math.random() * 1.5, z + dirZ * 1.5, dirX * s + (Math.random() - 0.5) * 3, 0.6 + Math.random() * 1.6, dirZ * s + (Math.random() - 0.5) * 3, 4 + Math.random() * 3, 4.5 + Math.random() * 2, 5.5, ghost ? C.ghost : C.smoke, 0.7, -0.12, 1.1);
+        soft.spawn(x + dirX * 1.5, y + Math.random() * 1.5, z + dirZ * 1.5, dirX * s + (Math.random() - 0.5) * 3, 0.6 + Math.random() * 1.6, dirZ * s + (Math.random() - 0.5) * 3, 4 + Math.random() * 3, 4 + Math.random() * 2, 5, ghost ? C.ghostSmoke : C.smoke, 0.42, -0.12, 1.1);
       }
       flashLight.position.set(x, y + 2, z);
       flashLight.color.copy(c);
@@ -164,7 +165,7 @@ export function createFx(scene) {
       glow.spawn(x, y, z, 0, 0, 0, 0.18, 6, -10, ghost ? C.ghost : C.fire, 1, 0, 0);
     },
     burn(x, y, z, heavy, ghost = false) {
-      if (Math.random() < 0.5 * heavy) soft.spawn(x + (Math.random() - 0.5) * 3, y, z + (Math.random() - 0.5) * 6, 0, 2.5, 0, 3.5, 2.2, 2.8, ghost ? C.ghost : C.darkSmoke, 0.45, -0.4, 0.6);
+      if (Math.random() < 0.5 * heavy) soft.spawn(x + (Math.random() - 0.5) * 3, y, z + (Math.random() - 0.5) * 6, 0, 2.5, 0, 3.5, 2.2, 2.8, ghost ? C.ghostSmoke : C.darkSmoke, 0.45, -0.4, 0.6);
       if (Math.random() < 0.35 * heavy) glow.spawn(x + (Math.random() - 0.5) * 2, y, z + (Math.random() - 0.5) * 4, 0, 2.2, 0, 0.5, 1.6, -1.5, ghost ? C.ghost : C.fire, 0.8, -1, 0.5);
     },
     /** Foam behind the stern and spray off the bow, proportional to speed. */

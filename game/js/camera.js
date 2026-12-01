@@ -31,7 +31,7 @@ export function createCamera() {
       want.add(off);
       cam.position.lerp(want, 1 - Math.exp(-dt * 4));
       rig.aim.copy(rig.focus).add(off);
-      rig.aim.y += 6;
+      rig.aim.y += 10;
       if (rig.shake > 0) {
         const s = rig.shake * rig.shake * 0.8;
         cam.position.x += (Math.random() - 0.5) * s;

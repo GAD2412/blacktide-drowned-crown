@@ -117,6 +117,7 @@ export function createUI(audio) {
       };
       render();
       $('crew-panel').classList.remove('hidden');
+      document.body.classList.add('sheet-open');
       $('crew-panel').onclick = (e) => {
         const b = e.target.closest('button');
         if (!b) return;
@@ -147,6 +148,7 @@ export function createUI(audio) {
       };
       render();
       $('port-panel').classList.remove('hidden');
+      document.body.classList.add('sheet-open');
       $('port-panel').onclick = (e) => {
         const b = e.target.closest('button');
         if (!b) return;
@@ -177,6 +179,7 @@ export function createUI(audio) {
 
     closeSheets() {
       for (const id of ['crew-panel', 'port-panel', 'loot-panel']) $(id).classList.add('hidden');
+      document.body.classList.remove('sheet-open');
       ui.onClose?.();
     },
     sheetOpen() {

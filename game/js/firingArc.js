@@ -23,6 +23,7 @@ export function createArc(scene) {
     uReady: { value: 1 },
     uOpacity: { value: 0 },
     uPulse: { value: 0 },
+    uFill: { value: 1 },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms,
@@ -45,7 +46,7 @@ export function createArc(scene) {
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uColor; uniform float uReady, uOpacity, uPulse, uTime, uRange;
+      uniform vec3 uColor; uniform float uReady, uOpacity, uPulse, uTime, uRange, uFill;
       varying vec2 vPolar;
       void main() {
         float r = vPolar.y;
@@ -55,7 +56,7 @@ export function createArc(scene) {
         float rings = smoothstep(0.92, 1.0, abs(fract(r * uRange / 25.0) * 2.0 - 1.0)) * 0.35;
         float fill = 0.26 + 0.14 * uPulse * (0.5 + 0.5 * sin(uTime * 6.0 - r * 9.0));
         float loaded = step(r, uReady);
-        float a = (fill * loaded + 0.08 + edge * 1.0 + rings) * (1.0 - smoothstep(0.85, 1.0, side) * 0.3);
+        float a = ((fill * loaded + 0.08) * uFill + edge * 1.0 + rings) * (1.0 - smoothstep(0.85, 1.0, side) * 0.3);
         a *= smoothstep(0.0, 0.08, r);
         vec3 col = mix(uColor * 0.55, uColor, loaded);
         gl_FragColor = vec4(col, a * uOpacity);
@@ -90,7 +91,8 @@ export function createArc(scene) {
       u.uReady.value = ready;
       u.uOpacity.value = opacity;
       u.uPulse.value = style === 'raking' || style === 'enemy' ? 1 : 0;
-      u.uColor.value.set(style === 'raking' ? 0x5ef0d0 : style === 'enemy' ? 0xff4a2a : style === 'reload' ? 0xc0603a : 0xf0c879);
+      u.uFill.value = style === 'enemy' ? 0.35 : 1;
+      u.uColor.value.set(style === 'raking' ? 0x5ef0d0 : style === 'enemy' ? 0xff3a1e : style === 'reload' ? 0xc0603a : 0xffb53a);
     },
     end() {
       for (let i = used; i < pool.length; i++) pool[i].visible = false;

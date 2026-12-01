@@ -354,6 +354,23 @@ export function buildShip(spec) {
   flagPivot.add(flag);
   body.add(flagPivot);
 
+  if (ghost) {
+    const broken = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 9, 8), woodDark);
+    const mz = mastTops[mastTops.length - 1];
+    broken.position.set(1.8, mz.y - 1.5, mz.z - 3);
+    broken.rotation.set(0.5, 0, 0.9);
+    body.add(broken);
+    const lampMat = new THREE.MeshStandardMaterial({ color: 0x0d2a26, emissive: 0x58ffd8, emissiveIntensity: 2.4 });
+    for (const t of [0.12, 0.3, 0.55, 0.8]) {
+      for (const sign of [1, -1]) {
+        const [x, y, z] = skin(stationShape(t, L, B, cls), 1);
+        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), lampMat);
+        lamp.position.set(x * sign, y + 0.6, z);
+        body.add(lamp);
+      }
+    }
+  }
+
   root.traverse((o) => {
     if (o.isMesh) o.castShadow = o.castShadow || false;
   });
@@ -396,6 +413,7 @@ export function animateRig(rig, ship, windRel, t) {
         p.setZ(i, (belly * fill * h * 0.22 + flutter) * s.furl);
       }
       p.needsUpdate = true;
+      g.computeVertexNormals(); // the belly catches the light
     } else {
       s.mesh.scale.set(1, Math.max(0.05, s.furl), 1);
     }

@@ -24,9 +24,9 @@ function tex(c, repeat = false) {
 }
 
 export const LIVERIES = {
-  player: { band: '#2e2521', trim: '#c99a52', stripe: '#a8392f', wood: '#6a4a30', below: '#3b1d17', sail: '#5b524b', sailInk: '#b23a2f', flag: '#141110', flagInk: '#e8d5aa' },
+  player: { band: '#2e2521', trim: '#c99a52', stripe: '#a8392f', wood: '#6a4a30', below: '#3b1d17', sail: '#6e635a', sailInk: '#c8402f', flag: '#141110', flagInk: '#e8d5aa' },
   navy: { band: '#1d3a52', trim: '#d9b24c', stripe: '#e8d5aa', wood: '#5a3e26', below: '#6b4a2a', sail: '#efe6d0', sailInk: '#c4512a', flag: '#c4512a', flagInk: '#f3d27a' },
-  merchant: { band: '#46552f', trim: '#c9a25a', stripe: '#d8c79b', wood: '#7a5634', below: '#5d3a22', sail: '#d8c39a', sailInk: '#6f7f3e', flag: '#3f6b4c', flagInk: '#efe3c0' },
+  merchant: { band: '#46552f', trim: '#c9a25a', stripe: '#d8c79b', wood: '#7a5634', below: '#5d3a22', sail: '#efe2c2', sailInk: '#6f7f3e', flag: '#3f6b4c', flagInk: '#efe3c0' },
   ghost: { band: '#2b3a3a', trim: '#6fb7a8', stripe: '#9fd8c8', wood: '#3b4240', below: '#202a2a', sail: '#9fb3ad', sailInk: '#4fe0c0', flag: '#1a2424', flagInk: '#7ff0d6' },
 };
 
@@ -136,7 +136,7 @@ export function sailTexture(livery, emblem, tattered = false, seed = 3) {
   g.strokeStyle = 'rgba(40,28,18,0.6)';
   g.lineWidth = 4;
   g.strokeRect(2, 2, 252, 252);
-  if (emblem) drawEmblem(g, emblem, livery.sailInk, 128, 140, 62);
+  if (emblem) drawEmblem(g, emblem, livery.sailInk, 128, 136, 86);
   // grime towards the foot
   const grad = g.createLinearGradient(0, 0, 0, 256);
   grad.addColorStop(0, 'rgba(0,0,0,0)');

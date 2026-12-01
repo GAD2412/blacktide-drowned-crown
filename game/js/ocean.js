@@ -114,7 +114,7 @@ export function createOcean(islands) {
         vec3 col = mix(water, uSky, fres * 0.75);
         // sun glitter
         vec3 H = normalize(uSunDir + V);
-        float spec = pow(max(dot(N, H), 0.0), 420.0) * 6.0 + pow(max(dot(N, H), 0.0), 48.0) * 0.22;
+        float spec = min(pow(max(dot(N, H), 0.0), 360.0) * 3.0, 1.6) + pow(max(dot(N, H), 0.0), 48.0) * 0.2;
         col += uSunColor * spec;
         col += uSunColor * 0.08 * max(dot(N, uSunDir), 0.0);
 

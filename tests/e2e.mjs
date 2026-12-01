@@ -111,6 +111,28 @@ try {
   check(after2.gold > gold0, `the strongbox is aboard (${gold0} -> ${after2.gold} gold)`);
   check(after2.frags === 1, 'the first chart fragment is recovered');
 
+  // The rest of the voyage: sink the frigate and the patrol, the Reach opens, sink the Crown.
+  for (const id of ['sovereign', 'cutter-a', 'cutter-b']) {
+    await G((sid) => {
+      const s = window.__blacktide.enemies.find((e) => e.ship.id === sid).ship;
+      s.hull = 0;
+      s.alive = false;
+    }, id);
+    await wait(250);
+  }
+  const reach = await G(() => ({ open: window.__blacktide.campaign.reachOpen, frags: window.__blacktide.campaign.fragments, crownAwake: !window.__blacktide.enemies.find((e) => e.ship.id === 'crown').dormant }));
+  check(reach.frags === 3 && reach.open && reach.crownAwake, 'three fragments open the Drowned Reach and wake the Crown');
+  await G(() => {
+    const s = window.__blacktide.enemies.find((e) => e.ship.id === 'crown').ship;
+    s.hull = 0;
+    s.alive = false;
+  });
+  await page.waitForSelector('#end-screen:not(.hidden)', { timeout: 8000 });
+  check((await page.textContent('#end-title')) === 'The Drowned Crown', 'sinking the Crown ends the voyage in victory');
+  await page.click('#end-again');
+  await wait(400);
+  check(await G(() => window.__blacktide.campaign.fragments === 0 && window.__blacktide.state === 'play'), 'after victory, Sail again starts a new voyage');
+
   // Founder and sail again.
   await G(() => {
     const p = window.__blacktide.player;
@@ -122,7 +144,7 @@ try {
   await page.click('#end-again');
   await wait(400);
   const back = await G(() => ({ alive: window.__blacktide.player.alive, state: window.__blacktide.state, frags: window.__blacktide.campaign.fragments }));
-  check(back.alive && back.state === 'play' && back.frags === 1, 'Sail again restarts from Saltmere with the fragment kept');
+  check(back.alive && back.state === 'play', 'Sail again after a sinking restarts from Saltmere');
 
   const ft = await G(() => {
     const a = window.__frameTimes.slice(-300).sort((x, y) => x - y);

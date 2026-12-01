@@ -304,11 +304,11 @@ function drawArcs(t) {
       const rt = p.reload[side];
       const style = rt > 0 ? 'reload' : p.gauge >= 1 ? 'raking' : 'ready';
       const ready = rt > 0 ? 1 - rt / Math.max(0.01, p.reloadMax?.[side] ?? CANNON.baseReload) : 1;
-      arcs.draw(arc, style, ready, t, combat ? 1 : 0.55);
+      arcs.draw(arc, style, ready, t, combat ? 1 : 0.8);
     }
   }
   for (const e of g.enemies) {
-    if (e.telegraph && e.ship.alive) arcs.draw(broadsideArc(e.ship, e.telegraph), 'enemy', 1, t, 0.95);
+    if (e.telegraph && e.ship.alive) arcs.draw(broadsideArc(e.ship, e.telegraph), 'enemy', 1, t, 0.8);
   }
   arcs.end();
 }

@@ -26,7 +26,7 @@ export function applyShot(name, ctx) {
     p.sail = 3;
     const w = foe('wren');
     const bw = 1.9 - 1.5;
-    place(w.ship, 150 + Math.sin(bw) * 420, -40 + Math.cos(bw) * 420, 2.6, 5);
+    place(w.ship, 150 + Math.sin(bw) * 260, -40 + Math.cos(bw) * 260, 2.6, 5);
     camera.rig.yaw = -0.95;
     camera.rig.pitch = 0.2;
     camera.rig.dist = 56;

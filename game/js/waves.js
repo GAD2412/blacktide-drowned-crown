@@ -6,10 +6,10 @@ const G = 9.8;
 
 // [dirX, dirZ, wavelength, amplitude]
 export const WAVES = [
-  [0.86, 0.5, 62, 0.62],
-  [0.3, 0.95, 37, 0.38],
-  [-0.55, 0.83, 21, 0.2],
-  [0.97, -0.24, 13, 0.1],
+  [0.86, 0.5, 74, 1.05],
+  [0.3, 0.95, 41, 0.55],
+  [-0.55, 0.83, 23, 0.26],
+  [0.97, -0.24, 13, 0.11],
 ].map(([dx, dz, length, amp]) => {
   const n = Math.hypot(dx, dz);
   const k = (2 * Math.PI) / length;
