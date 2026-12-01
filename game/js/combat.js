@@ -41,6 +41,27 @@ export function bearingSide(ship, x, z, pad = 0) {
 }
 
 /**
+ * Where gun i of n is laid: its muzzle on the side, its landing point inside the arc and its
+ * flight. j1..j3 in 0..1 are the gun's scatter; 0.5 is the gun's true lay, which the
+ * trajectory preview draws.
+ */
+export function aimGun(ship, arc, ammo, i, n, j1, j2, j3) {
+  const [fx, fz] = forward(ship.heading);
+  const t = n === 1 ? 0.5 : i / (n - 1);
+  const along = (t - 0.5) * ship.length * 0.62;
+  const sx = arc.x + fx * along + Math.sin(arc.angle) * arc.inner;
+  const sz = arc.z + fz * along + Math.cos(arc.angle) * arc.inner;
+  const spread = (t - 0.5) * 2 * arc.half * 0.85 + (j1 - 0.5) * arc.half * 0.15;
+  const a = arc.angle + spread;
+  const r = arc.range * (0.9 + 0.1 * j2);
+  const lx = arc.x + Math.sin(a) * r;
+  const lz = arc.z + Math.cos(a) * r;
+  const T = ammo.flight * (r / ammo.range) * (0.95 + 0.1 * j3);
+  const y0 = CANNON.muzzleHeight;
+  return { x: sx, y: y0, z: sz, vx: (lx - sx) / T, vz: (lz - sz) / T, vy: (0.5 * CANNON.gravity * T * T - y0) / T, t: 0, T, gun: [sx, sz] };
+}
+
+/**
  * Fire one side. Returns the balls, or null when the side is still reloading or the
  * magazine is dry. Spends powder, starts the reload, and spends a full weather gauge.
  */
@@ -54,28 +75,10 @@ export function fireBroadside(ship, side, rand = Math.random) {
   ship.cargo.powder -= guns * ammo.powder;
   ship.reload[side] = reloadTime(ship);
   if (raking) ship.gauge = 0;
-  const [fx, fz] = forward(ship.heading);
   const balls = [];
   for (let i = 0; i < guns; i++) {
-    const t = guns === 1 ? 0.5 : i / (guns - 1);
-    const along = (t - 0.5) * ship.length * 0.62;
-    const sx = arc.x + fx * along + Math.sin(arc.angle) * arc.inner;
-    const sz = arc.z + fz * along + Math.cos(arc.angle) * arc.inner;
-    const spread = (t - 0.5) * 2 * arc.half * 0.85 + (rand() - 0.5) * arc.half * 0.15;
-    const a = arc.angle + spread;
-    const r = arc.range * (0.9 + 0.1 * rand());
-    const lx = arc.x + Math.sin(a) * r;
-    const lz = arc.z + Math.cos(a) * r;
-    const T = ammo.flight * (r / ammo.range) * (0.95 + 0.1 * rand());
-    const y0 = CANNON.muzzleHeight;
-    balls.push({
-      x: sx, y: y0, z: sz,
-      vx: (lx - sx) / T, vz: (lz - sz) / T,
-      vy: (0.5 * CANNON.gravity * T * T - y0) / T,
-      t: 0, T, owner: ship.id, ammo: ship.ammo, raking,
-      delay: i * 0.07 + rand() * 0.05, // a ripple, not a single bang
-      gun: [sx, sz],
-    });
+    const b = aimGun(ship, arc, ammo, i, guns, rand(), rand(), rand());
+    balls.push({ ...b, owner: ship.id, ammo: ship.ammo, raking, delay: i * 0.07 + rand() * 0.05 }); // a ripple, not a single bang
   }
   return { side, arc, balls, raking };
 }

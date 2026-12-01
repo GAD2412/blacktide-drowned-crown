@@ -138,25 +138,44 @@ export function palmGeometry() {
   }
   trunk.computeVertexNormals();
   parts.push(painted(trunk, 0x6b5238));
-  for (let k = 0; k < 9; k++) {
-    const frond = new THREE.PlaneGeometry(1.2, 5.2, 1, 6);
-    frond.translate(0, 2.6, 0);
+  for (let k = 0; k < 12; k++) {
+    const len = 5.4 + (k % 3) * 0.6;
+    const frond = new THREE.PlaneGeometry(1.8, len, 2, 7);
+    frond.translate(0, len / 2, 0);
     const fp = frond.attributes.position;
     for (let i = 0; i < fp.count; i++) {
       const y = fp.getY(i);
-      fp.setZ(i, -Math.pow(y / 5.2, 2) * 2.6);
-      fp.setX(i, fp.getX(i) * Math.sin((y / 5.2) * Math.PI) * 1.2);
+      const x = fp.getX(i);
+      // droop along the rib and fold along the midrib so the leaf has a crease that catches light
+      fp.setZ(i, -Math.pow(y / len, 2) * 2.8 - Math.abs(x) * 0.35);
+      fp.setX(i, x * Math.sin((y / len) * Math.PI) * 1.25);
     }
-    frond.rotateX(-Math.PI / 2 + 0.5);
-    frond.rotateY((k / 9) * Math.PI * 2 + k * 0.3);
+    frond.rotateX(-Math.PI / 2 + 0.35 + (k % 2) * 0.35);
+    frond.rotateY((k / 12) * Math.PI * 2 + k * 0.3);
     frond.translate(1.8, 9, 0);
     frond.computeVertexNormals();
-    parts.push(painted(frond, k % 2 ? 0x3e7d34 : 0x4f9140));
+    parts.push(painted(frond, [0x3e7d34, 0x4f9140, 0x5c9a3a][k % 3]));
   }
   const nut = new THREE.IcosahedronGeometry(0.45, 0);
   nut.translate(1.8, 8.6, 0);
   parts.push(painted(nut, 0x4a3a22));
   return mergeGeometries(parts);
+}
+
+/** A shrub: three lumpy lobes, painted per instance. */
+export function bushGeometry() {
+  const parts = [];
+  for (const [x, y, z, r] of [[0, 0.9, 0, 1.3], [1.0, 0.7, 0.3, 0.95], [-0.8, 0.6, -0.4, 1.0]]) {
+    const g = new THREE.IcosahedronGeometry(r, 1);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const n = 0.8 + fbm(p.getX(i) * 2 + x, p.getY(i) * 2, 5 + z) * 0.4;
+      p.setXYZ(i, p.getX(i) * n + x, p.getY(i) * n * 0.8 + y, p.getZ(i) * n + z);
+    }
+    parts.push(painted(g, 0xffffff));
+  }
+  const g = mergeGeometries(parts.map((p) => (p.computeVertexNormals(), p)));
+  return g;
 }
 
 export function rockGeometry(seed = 1) {
@@ -172,7 +191,7 @@ export function rockGeometry(seed = 1) {
 }
 
 /** Scatter palms and boulders on an island, avoiding the beach line and steep rock. */
-export function plantIsland(isl, palmsMesh, rocksMesh, rand, counts) {
+export function plantIsland(isl, palmsMesh, rocksMesh, rand, counts, bushMesh) {
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const s = new THREE.Vector3();
@@ -189,6 +208,20 @@ export function plantIsland(isl, palmsMesh, rocksMesh, rand, counts) {
     pv.set(isl.x + x, y - 0.3, isl.z + z);
     palmsMesh.setMatrixAt(palmsMesh.count++, m.compose(pv, q, s));
     palms++;
+  }
+  const greens = [0x2f6a2a, 0x3f7f30, 0x4c8a36, 0x2a5a30, 0x5b8f3a];
+  for (let i = 0, tries = 0; bushMesh && i < (counts.bushes ?? 0) && tries < counts.bushes * 6; tries++) {
+    const a = rand() * Math.PI * 2;
+    const r = isl.radius * (0.15 + rand() * 0.85);
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const y = islandHeight(isl, x, z);
+    if (y < 2.2 || y > isl.radius * 0.33) continue;
+    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rand() * Math.PI * 2);
+    s.setScalar(0.9 + rand() * 1.6);
+    pv.set(isl.x + x, y - 0.4, isl.z + z);
+    bushMesh.setColorAt(bushMesh.count, new THREE.Color(greens[Math.floor(rand() * greens.length)]).multiplyScalar(0.85 + rand() * 0.3));
+    bushMesh.setMatrixAt(bushMesh.count++, m.compose(pv, q, s));
+    i++;
   }
   for (let i = 0; i < counts.rocks; i++) {
     const a = rand() * Math.PI * 2;

@@ -4,14 +4,14 @@
 // Local frame: +z is the bow, +x is port, y = 0 is the waterline.
 
 import * as THREE from 'three';
-import { LIVERIES, hullTexture, deckTexture, sailTexture, flagTexture, sternTexture, sternEmissive } from './textures.js';
+import { LIVERIES, hullTexture, deckTexture, sailTexture, flagTexture, sternTexture, sternEmissive, puffTexture } from './textures.js';
 
 const CLASSES = {
   brig: { masts: [[0.68, 19], [0.4, 21.5]], tiers: 3, freeboard: 3.1, castle: 1.7, draft: 2.4 },
   merchant: { masts: [[0.66, 17], [0.38, 18.5]], tiers: 2, freeboard: 2.8, castle: 1.4, draft: 2.6, fat: 1.12 },
   frigate: { masts: [[0.72, 22], [0.48, 25.5], [0.22, 19]], tiers: 3, freeboard: 3.5, castle: 1.9, draft: 2.8 },
   cutter: { masts: [[0.56, 19]], tiers: 1, gaffMain: true, freeboard: 1.8, castle: 0.6, draft: 2.0 },
-  galleon: { masts: [[0.72, 23], [0.48, 27], [0.22, 20]], tiers: 3, freeboard: 3.4, castle: 3.6, draft: 3.0, fat: 1.08 },
+  galleon: { masts: [[0.72, 25], [0.48, 30], [0.22, 22]], tiers: 3, freeboard: 3.6, castle: 5.2, draft: 3.0, fat: 1.1 },
 };
 
 const EMBLEM = { player: 'blacktide', navy: 'ember', merchant: 'wren', ghost: 'ghost' };
@@ -233,11 +233,13 @@ export function buildShip(spec) {
     roughness: 0.92,
     transparent: ghost,
     alphaTest: ghost ? 0.4 : 0,
-    emissive: ghost ? 0x2a8f80 : new THREE.Color(livery.sail),
-    emissiveIntensity: ghost ? 0.55 : 0.22,
+    emissive: ghost ? 0x3fd8b8 : new THREE.Color(livery.sail),
+    emissiveIntensity: ghost ? 0.62 : spec.kind === 'player' ? 0.16 : 0.2,
   });
+  if (ghost) sailMat.emissiveMap = sailMat.map;
   const plainSailMat = sailMat.clone();
   plainSailMat.map = sailTexture(livery, null, ghost, L * 5);
+  if (ghost) plainSailMat.emissiveMap = plainSailMat.map;
   if (!ghost) {
     // canvas glows a little with the light coming through it
     sailMat.emissive.set(0xffffff);
@@ -371,6 +373,43 @@ export function buildShip(spec) {
     }
   }
 
+  const halos = [];
+  if (ghost && spec.cls === 'galleon') {
+    // The Drowned Crown: weed hanging from her wales, corpse-lights at every truck, a green
+    // glow in her waist and a crown of lanterns over the towering stern.
+    const weed = [];
+    for (let i = 0; i < 70; i++) {
+      const t = 0.05 + (i / 70) * 0.85;
+      const sign = i % 2 ? 1 : -1;
+      const [x, y, z] = skin(stationShape(t, L, B, cls), 0.97);
+      const len = 1.5 + ((i * 37) % 11) * 0.35;
+      weed.push(x * sign * 1.01, y, z, x * sign * 1.04, y - len, z + 0.2);
+    }
+    body.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(weed, 3)), new THREE.LineBasicMaterial({ color: 0x3f6b4a })));
+    const halo = new THREE.SpriteMaterial({ map: puffTexture(), color: 0x6fffe0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.85 });
+    for (const top of mastTops) {
+      const sp = new THREE.Sprite(halo);
+      sp.position.copy(top).add(new THREE.Vector3(0, 0.6, 0));
+      sp.scale.setScalar(5);
+      body.add(sp);
+      halos.push(sp);
+    }
+    for (const dx of [-2.2, 0, 2.2]) {
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), new THREE.MeshStandardMaterial({ color: 0x0d2a26, emissive: 0x58ffd8, emissiveIntensity: 3 }));
+      lamp.position.set(dx, st0.top + 1.6, st0.z + 0.3);
+      body.add(lamp);
+      const sp = new THREE.Sprite(halo);
+      sp.position.copy(lamp.position);
+      sp.scale.setScalar(3.2);
+      body.add(sp);
+      halos.push(sp);
+    }
+    const glow = new THREE.PointLight(0x3fffd0, 140, 70, 1.6);
+    glow.position.set(0, cls.freeboard + 4, 0);
+    body.add(glow);
+    body.scale.setScalar(1.12);
+  }
+
   root.traverse((o) => {
     if (o.isMesh) o.castShadow = o.castShadow || false;
   });
@@ -388,6 +427,7 @@ export function buildShip(spec) {
     deckY: stations[Math.floor(stations.length / 2)].top - 0.9,
     mastTops,
     sailMats: [sailMat, plainSailMat],
+    halos,
   };
 }
 
@@ -408,7 +448,8 @@ export function animateRig(rig, ship, windRel, t) {
         const u = bx / w + 0.5;
         const v = -by / h;
         const belly = Math.sin(Math.PI * Math.min(1, Math.max(0, u))) * (0.35 + 0.65 * Math.sin(Math.PI * (0.12 + 0.8 * v)));
-        const flutter = Math.sin(t * 7 + u * 9 + v * 5) * 0.05 * (1 - fill);
+        // luffing when the wind is poor, and always a slow ripple running down the cloth
+        const flutter = Math.sin(t * 7 + u * 9 + v * 5) * 0.05 * (1 - fill) + Math.sin(t * 2.4 - v * 5.5 + u * 1.7) * 0.012 * h * fill;
         p.setY(i, by * s.furl);
         p.setZ(i, (belly * fill * h * 0.22 + flutter) * s.furl);
       }
@@ -433,4 +474,5 @@ export function animateRig(rig, ship, windRel, t) {
   }
   fp.needsUpdate = true;
   rig.flagPivot.rotation.y = windRel + Math.PI / 2;
+  for (const [i, h] of (rig.halos ?? []).entries()) h.material.opacity = 0.6 + 0.3 * Math.sin(t * 3 + i * 1.7);
 }

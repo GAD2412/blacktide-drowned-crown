@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { PLAYER_SHIP, CANNON } from './config.js';
 import { makeShip, stepShip, collideIslands, collideShips, stepGauge, stepWind, sailPolar, wrapAngle, forward, mulberry32 } from './sim.js';
 import { fireBroadside, stepBalls, applyHit, broadsideArc } from './combat.js';
-import { serveRum, crewCount } from './crew.js';
+import { serveRum, crewCount, gunsManned } from './crew.js';
 import { makeBrain, thinkEnemy } from './ai.js';
 import { ENCOUNTERS, makeCampaign, onShipDefeated, objective, currentBrief } from './progress.js';
 import { waveHeight, waveSlope } from './waves.js';
@@ -296,7 +296,8 @@ function drawArcs(t) {
       const rt = p.reload[side];
       const style = rt > 0 ? 'reload' : p.gauge >= 1 ? 'raking' : 'ready';
       const ready = rt > 0 ? 1 - rt / Math.max(0.01, p.reloadMax?.[side] ?? CANNON.baseReload) : 1;
-      arcs.draw(arc, style, ready, t, combat ? 1 : 0.8);
+      arcs.draw(arc, style, ready, t, combat ? 1 : 0.7);
+      if (g.focusFoe && g.focusFoe.dist < 230 && rt <= 0) arcs.paths(p, arc, Math.min(gunsManned(p), p.guns), style, t);
     }
   }
   for (const e of g.enemies) {
@@ -424,14 +425,23 @@ function frame(now) {
     const [efx, efz] = forward(e.ship.heading);
     fx.wake(e.ship, efx, efz, raw);
   }
+  // braziers on Fort Cinder and the smoking peaks of the Ember Strait
+  for (const f of world.fires) if (Math.hypot(f.x - p.x, f.z - p.z) < 700) fx.burn(f.x, f.y, f.z, 0.35);
+  for (const pl of world.plumes) if (Math.hypot(pl.x - p.x, pl.z - p.z) < 1400) fx.plume(pl.x, pl.y, pl.z, pl.size, raw);
   if (p.alive && p.hull < p.hullMax * 0.35) fx.burn(p.x, waveHeight(p.x, p.z, g.time) + 3, p.z, 0.6);
   const [pfx, pfz] = forward(p.heading);
   fx.wake(p, pfx, pfz, raw);
   // the Drowned Reach closes in as you sail north
+  // three waters: the Ember Strait off Fort Cinder to the south, the Drowned Reach to the north
+  const ember = 1 - THREE.MathUtils.smoothstep(p.z, -560, -380);
   const mood = THREE.MathUtils.smoothstep(p.z, 640, 900);
-  sky.setMood(mood, ocean);
+  sky.setMood([Math.max(0, 1 - ember - mood), ember, mood], ocean);
   sky.follow(p.x, p.z, g.time);
-  ocean.update(g.time, camera.cam);
+  if (mood > 0.2) fx.mist(p.x, p.z, mood, raw);
+  for (const e of g.enemies) if (e.ship.kind === 'ghost' && e.rig.root.visible && e.ship.alive) fx.haunt(e.ship.x, waveHeight(e.ship.x, e.ship.z, g.time), e.ship.z, raw);
+  const wakes = [p, ...g.enemies.filter((e) => e.rig.root.visible && e.ship.alive).map((e) => e.ship)]
+    .sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z));
+  ocean.update(g.time, camera.cam, wakes);
   fx.update(dt || raw * 0.05, g.time, [Math.sin(g.wind.dir) * 4, Math.cos(g.wind.dir) * 4], scene.fog, g.balls);
   drawArcs(g.time);
   camera.update(p, input, raw, g.state === 'sheet');

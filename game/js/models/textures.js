@@ -24,10 +24,10 @@ function tex(c, repeat = false) {
 }
 
 export const LIVERIES = {
-  player: { band: '#2e2521', trim: '#c99a52', stripe: '#a8392f', wood: '#6a4a30', below: '#3b1d17', sail: '#6e635a', sailInk: '#c8402f', flag: '#141110', flagInk: '#e8d5aa' },
+  player: { band: '#2e2521', trim: '#c99a52', stripe: '#a8392f', wood: '#6a4a30', below: '#3b1d17', sail: '#34302d', sailInk: '#c8402f', flag: '#141110', flagInk: '#e8d5aa' },
   navy: { band: '#1d3a52', trim: '#d9b24c', stripe: '#e8d5aa', wood: '#5a3e26', below: '#6b4a2a', sail: '#efe6d0', sailInk: '#c4512a', flag: '#c4512a', flagInk: '#f3d27a' },
   merchant: { band: '#46552f', trim: '#c9a25a', stripe: '#d8c79b', wood: '#7a5634', below: '#5d3a22', sail: '#efe2c2', sailInk: '#6f7f3e', flag: '#3f6b4c', flagInk: '#efe3c0' },
-  ghost: { band: '#2b3a3a', trim: '#6fb7a8', stripe: '#9fd8c8', wood: '#3b4240', below: '#202a2a', sail: '#9fb3ad', sailInk: '#4fe0c0', flag: '#1a2424', flagInk: '#7ff0d6' },
+  ghost: { band: '#1d2a2a', trim: '#6fb7a8', stripe: '#9fd8c8', wood: '#2e3634', below: '#141c1c', sail: '#5f8f86', sailInk: '#4fe0c0', flag: '#1a2424', flagInk: '#7ff0d6' },
 };
 
 /** Hull planking: v runs keel (0) to gunwale (1). Paint bands, wales and plank seams. */
@@ -117,44 +117,103 @@ export function deckTexture(seed = 2) {
   return tex(c, true);
 }
 
-/** Sailcloth: vertical cloths, a reef band, the house emblem, wear and (for the ghost) holes. */
+/** Sailcloth: cloths with stitched seams, a reef band and its points, corner patches, mends,
+ * weathering streaks, the bolt rope, the house emblem and (for the ghost) rot and holes. Dark
+ * canvas gets pale seams so the black sails keep their detail in shadow. */
 export function sailTexture(livery, emblem, tattered = false, seed = 3) {
-  const [c, g] = canvas(256, 256);
+  const S = 512;
+  const [c, g] = canvas(S, S);
   const r = rng(seed);
+  const dark = parseInt(livery.sail.slice(1, 3), 16) < 0x80;
   g.fillStyle = livery.sail;
-  g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 10; i++) {
-    g.fillStyle = `rgba(0,0,0,${0.04 + r() * 0.05})`;
-    g.fillRect(i * 25.6, 0, 1.4, 256);
-    g.fillStyle = `rgba(255,255,255,${0.03 + r() * 0.03})`;
-    g.fillRect(i * 25.6 + 2, 0, 8, 256);
+  g.fillRect(0, 0, S, S);
+  const seamHi = dark ? 'rgba(200,185,160,0.22)' : 'rgba(255,255,255,0.25)';
+  const seamLo = dark ? 'rgba(0,0,0,0.45)' : 'rgba(60,45,30,0.16)';
+  const cloths = 12;
+  for (let i = 0; i < cloths; i++) {
+    const x = (i / cloths) * S;
+    g.fillStyle = `rgba(${dark ? '255,240,220' : '120,100,70'},${0.015 + r() * 0.04})`;
+    g.fillRect(x, 0, S / cloths, S);
+    g.fillStyle = seamLo;
+    g.fillRect(x, 0, 2, S);
+    g.fillStyle = seamHi;
+    g.fillRect(x + 3, 0, 1, S);
+    g.fillRect(x - 3, 0, 1, S);
   }
-  g.fillStyle = 'rgba(0,0,0,0.12)';
-  g.fillRect(0, 60, 256, 2);
-  g.fillRect(0, 110, 256, 2);
+  // fibre noise
+  for (let i = 0; i < 2600; i++) {
+    g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)';
+    g.fillRect(r() * S, r() * S, 1 + r() * 2, 4 + r() * 14);
+  }
+  // reef bands with their points
+  for (const y of [S * 0.24, S * 0.44]) {
+    g.fillStyle = seamLo;
+    g.fillRect(0, y, S, 5);
+    g.fillStyle = seamHi;
+    g.fillRect(0, y + 6, S, 1);
+    g.fillStyle = dark ? 'rgba(215,200,170,0.55)' : 'rgba(80,60,40,0.5)';
+    for (let x = 14; x < S; x += 26) g.fillRect(x, y - 3, 2, 12);
+  }
+  // reinforcing patches at the clews and earrings
+  g.fillStyle = dark ? 'rgba(255,240,220,0.06)' : 'rgba(110,90,60,0.12)';
+  for (const [x, y, sx, sy] of [[0, 0, 1, 1], [S, 0, -1, 1], [0, S, 1, -1], [S, S, -1, -1]]) {
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + sx * 70, y);
+    g.lineTo(x, y + sy * 70);
+    g.fill();
+  }
+  // mends: cloth patches stitched in by the sailmaker
+  for (let i = 0; i < 5; i++) {
+    const x = r() * (S - 60), y = 60 + r() * (S - 140), w = 24 + r() * 40, h = 20 + r() * 34;
+    g.fillStyle = dark ? `rgba(255,235,210,${0.05 + r() * 0.05})` : `rgba(140,110,70,${0.08 + r() * 0.08})`;
+    g.fillRect(x, y, w, h);
+    g.strokeStyle = seamHi;
+    g.lineWidth = 1;
+    g.setLineDash([3, 3]);
+    g.strokeRect(x + 1, y + 1, w - 2, h - 2);
+    g.setLineDash([]);
+  }
+  // weather streaks running down from the yard
+  for (let i = 0; i < 14; i++) {
+    const x = r() * S;
+    const grad = g.createLinearGradient(0, 0, 0, S);
+    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(0.4 + r() * 0.3, `rgba(${dark ? '160,150,130' : '70,55,35'},${0.05 + r() * 0.06})`);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad;
+    g.fillRect(x, 0, 4 + r() * 10, S);
+  }
   // bolt rope edge
-  g.strokeStyle = 'rgba(40,28,18,0.6)';
-  g.lineWidth = 4;
-  g.strokeRect(2, 2, 252, 252);
-  if (emblem) drawEmblem(g, emblem, livery.sailInk, 128, 136, 86);
+  g.strokeStyle = dark ? 'rgba(120,100,80,0.8)' : 'rgba(40,28,18,0.6)';
+  g.lineWidth = 7;
+  g.strokeRect(3, 3, S - 6, S - 6);
+  if (emblem) drawEmblem(g, emblem, livery.sailInk, S / 2, S * 0.56, S * 0.34);
   // grime towards the foot
-  const grad = g.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, 'rgba(0,0,0,0)');
-  grad.addColorStop(1, 'rgba(40,30,20,0.25)');
+  const grad = g.createLinearGradient(0, 0, 0, S);
+  grad.addColorStop(0, 'rgba(0,0,0,0.12)');
+  grad.addColorStop(0.15, 'rgba(0,0,0,0)');
+  grad.addColorStop(1, 'rgba(40,30,20,0.28)');
   g.fillStyle = grad;
-  g.fillRect(0, 0, 256, 256);
+  g.fillRect(0, 0, S, S);
   if (tattered) {
     g.globalCompositeOperation = 'destination-out';
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 30; i++) {
       g.beginPath();
-      const x = r() * 256;
-      const y = 40 + r() * 216;
-      g.ellipse(x, y, 4 + r() * 18, 3 + r() * 12, r() * 3, 0, Math.PI * 2);
+      const x = r() * S;
+      const y = 80 + r() * (S - 80);
+      g.ellipse(x, y, 8 + r() * 36, 6 + r() * 24, r() * 3, 0, Math.PI * 2);
       g.fill();
     }
-    // ragged foot
-    for (let x = 0; x < 256; x += 8) {
-      g.fillRect(x, 230 + r() * 26, 8, 40);
+    // ragged foot and torn vertical rents
+    for (let x = 0; x < S; x += 14) g.fillRect(x, S * 0.88 + r() * S * 0.12, 14, 80);
+    for (let i = 0; i < 4; i++) {
+      const x = r() * S;
+      g.beginPath();
+      g.moveTo(x, S);
+      g.lineTo(x + 10, S * (0.4 + r() * 0.3));
+      g.lineTo(x + 22, S);
+      g.fill();
     }
     g.globalCompositeOperation = 'source-over';
   }

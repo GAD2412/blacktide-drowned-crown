@@ -20,28 +20,29 @@ export function applyShot(name, ctx) {
   const later = (ms, fn) => setTimeout(fn, ms);
   const ready = (ms) => later(ms, () => (window.__shotReady = true));
 
+  // camera rig: 'from' is the bearing from the ship to the camera (sin, cos convention)
+  const look = (ship, from, dist, pitch) => Object.assign(camera.rig, { yaw: from - ship.heading - Math.PI, pitch, dist });
+
   if (name === 'adventure') {
-    // Beating out of Saltmere towards Wren Cay, the Gilded Wren hull-up on the horizon.
-    place(p, 150, -40, 1.9, 7.5);
+    // Standing out of Saltmere: the town, quay and lighthouse astern, the Gilded Wren hull-up to the north-west.
+    place(p, 40, -10, 1.9, 7.5);
     p.sail = 3;
     const w = foe('wren');
-    const bw = 1.9 - 1.5;
-    place(w.ship, 150 + Math.sin(bw) * 260, -40 + Math.cos(bw) * 260, 2.6, 5);
-    camera.rig.yaw = -0.95;
-    camera.rig.pitch = 0.2;
-    camera.rig.dist = 56;
+    place(w.ship, -190, -130, 0.6, 5);
+    look(p, 0.62, 58, 0.17);
     ready(5000);
   } else if (name === 'combat') {
-    // Off Fort Cinder: the Ember Sovereign on the Blacktide's beam, both running out their guns.
+    // The Ember Strait at sunset: the Ember Sovereign on the Blacktide's beam under the walls of Fort Cinder.
+    onShipDefeated(g.campaign, 'wren');
+    Object.assign(foe('wren'), { counted: true, sinkT: 99 });
+    foe('wren').ship.alive = false;
     const s = foe('sovereign');
-    place(p, -90, -470, 1.75, 6);
-    place(s.ship, -90 + Math.cos(1.75) * 105, -470 - Math.sin(1.75) * 105, 1.95, 6);
+    place(p, -130, -540, 2.21, 6);
+    place(s.ship, -130 - 0.6 * 105, -540 - 0.8 * 105, 2.35, 6);
     s.brain.mode = 'engage';
     p.sail = 2;
     p.gauge = 0.995;
-    camera.rig.yaw = 1.05;
-    camera.rig.pitch = 0.4;
-    camera.rig.dist = 70;
+    look(p, 1.35, 72, 0.34);
     later(1500, () => remember(fireFrom(p, 'port', true), 'port'));
     ready(2650);
   } else if (name === 'captain') {
@@ -64,7 +65,9 @@ export function applyShot(name, ctx) {
       ui.openCrew(p);
       g.state = 'sheet';
     });
-    ready(3600);
+    // the captain moves a topman to the guns: the book inks the change and shows the old figures
+    later(3000, () => document.querySelector('#crew-table button[data-move="riggers:gunners"]').click());
+    ready(3500);
   } else if (name === 'crown') {
     // The chart whole, the Reach open, and the Drowned Crown out of the fog.
     for (const id of ['wren', 'sovereign', 'cutter-a', 'cutter-b']) {
@@ -78,14 +81,14 @@ export function applyShot(name, ctx) {
     }
     const c = foe('crown');
     c.dormant = false;
-    place(p, 20, 930, 0.2, 6);
-    place(c.ship, 20 + Math.cos(0.2) * 120, 930 - Math.sin(0.2) * 120, 0.35, 5);
+    // moonlight on the Reach: the Crown between the Blacktide and the sunken stone crown
+    place(p, 150, 965, 4.71, 5);
+    place(c.ship, 200, 1040, 4.9, 4);
     c.ship.hull = 300;
     c.brain.mode = 'engage';
     p.cargo.gold = 410;
-    camera.rig.yaw = 1.0;
-    camera.rig.pitch = 0.34;
-    camera.rig.dist = 74;
+    look(p, -3.1, 70, 0.22);
+    later(1300, () => fireFrom(c.ship, 'starboard', false));
     later(1800, () => remember(fireFrom(p, 'port', true), 'port'));
     ready(2700);
   }

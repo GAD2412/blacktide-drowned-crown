@@ -113,6 +113,10 @@ const C = {
   fire: new THREE.Color(1.0, 0.45, 0.12),
   ghost: new THREE.Color(0.35, 1.0, 0.85),
   ghostSmoke: new THREE.Color(0.42, 0.55, 0.52),
+  core: new THREE.Color(1.0, 0.95, 0.8),
+  spark: new THREE.Color(1.0, 0.7, 0.3),
+  woodLight: new THREE.Color(0.66, 0.5, 0.32),
+  mist: new THREE.Color(0.5, 0.62, 0.63),
 };
 
 export function createFx(scene) {
@@ -134,11 +138,14 @@ export function createFx(scene) {
     glow,
     muzzle(x, y, z, dirX, dirZ, ghost = false) {
       const c = ghost ? C.ghost : C.flash;
-      for (let k = 0; k < 4; k++) glow.spawn(x + dirX * k * 1.1, y, z + dirZ * k * 1.1, dirX * 14, 0.5, dirZ * 14, 0.12 + Math.random() * 0.08, 6.5 - k, -14, c, 1.0, 0, 4);
-      // a bank of powder smoke rolling out from the port, then drifting downwind
-      for (let k = 0; k < 12; k++) {
-        const s = 2 + Math.random() * 9;
-        soft.spawn(x + dirX * 1.5, y + Math.random() * 1.5, z + dirZ * 1.5, dirX * s + (Math.random() - 0.5) * 3, 0.6 + Math.random() * 1.6, dirZ * s + (Math.random() - 0.5) * 3, 4 + Math.random() * 3, 4 + Math.random() * 2, 5, ghost ? C.ghostSmoke : C.smoke, 0.42, -0.12, 1.1);
+      // layered flash: a white-hot core, an orange tongue of fire, then sparks
+      glow.spawn(x, y, z, dirX * 4, 0, dirZ * 4, 0.07, 5.5, -30, C.core, 1.0, 0, 6);
+      for (let k = 0; k < 5; k++) glow.spawn(x + dirX * k * 1.0, y + (Math.random() - 0.5) * 0.3, z + dirZ * k * 1.0, dirX * 16, 0.5, dirZ * 16, 0.1 + Math.random() * 0.08, 6.5 - k, -16, c, 1.0, 0, 4);
+      for (let k = 0; k < 8; k++) glow.spawn(x, y, z, dirX * (10 + Math.random() * 14) + (Math.random() - 0.5) * 6, 2 + Math.random() * 5, dirZ * (10 + Math.random() * 14) + (Math.random() - 0.5) * 6, 0.35 + Math.random() * 0.4, 0.35, -0.2, ghost ? C.ghost : C.spark, 1, 9, 0.6);
+      // a bank of powder smoke rolling out from the port, swelling, then drifting downwind
+      for (let k = 0; k < 14; k++) {
+        const s = 2 + Math.random() * 10;
+        soft.spawn(x + dirX * 1.5, y + Math.random() * 1.5, z + dirZ * 1.5, dirX * s + (Math.random() - 0.5) * 3, 0.6 + Math.random() * 1.6, dirZ * s + (Math.random() - 0.5) * 3, 4.5 + Math.random() * 3.5, 3 + Math.random() * 2, 6, ghost ? C.ghostSmoke : C.smoke, 0.4, -0.12, 1.1);
       }
       flashLight.position.set(x, y + 2, z);
       flashLight.color.copy(c);
@@ -152,21 +159,42 @@ export function createFx(scene) {
         const r = Math.random() * 2.2;
         soft.spawn(x + Math.cos(a) * r * 0.3, y, z + Math.sin(a) * r * 0.3, Math.cos(a) * r, 7 + Math.random() * 10 * big, Math.sin(a) * r, 1.1 + Math.random() * 0.6, 1.7, 2.2, C.spray, 0.9, 13, 0.35);
       }
-      for (let k = 0; k < 8; k++) {
-        const a = (k / 8) * Math.PI * 2;
-        soft.spawn(x, y + 0.2, z, Math.cos(a) * 3, 0, Math.sin(a) * 3, 1.8, 2, 2.4, C.foam, 0.5, 0, 1.6);
+      // the ring of foam spreading where it went in, and a fine mist hanging after
+      for (let k = 0; k < 14; k++) {
+        const a = (k / 14) * Math.PI * 2;
+        soft.spawn(x, y + 0.2, z, Math.cos(a) * 4, 0, Math.sin(a) * 4, 2.2, 1.6, 2.6, C.foam, 0.55, 0, 1.4);
       }
+      for (let k = 0; k < 3; k++) soft.spawn(x, y + 3 + k * 2, z, 0, 0.5, 0, 2.5, 3, 3, C.spray, 0.25, 0, 0.6);
     },
     hit(x, y, z, ghost = false) {
-      for (let k = 0; k < 26; k++) {
-        soft.spawn(x, y, z, (Math.random() - 0.5) * 16, 4 + Math.random() * 8, (Math.random() - 0.5) * 14, 1.1 + Math.random() * 0.6, 0.5 + Math.random() * 0.5, 0, C.wood, 1, 16, 0.3);
+      // splinters and a few heavy planks, falling into the sea
+      for (let k = 0; k < 30; k++) {
+        const big = k < 5;
+        soft.spawn(x, y, z, (Math.random() - 0.5) * 16, 4 + Math.random() * 9, (Math.random() - 0.5) * 14, 1.2 + Math.random() * 0.7, big ? 1.3 : 0.45 + Math.random() * 0.4, 0, Math.random() > 0.5 ? C.wood : C.woodLight, 1, 16, 0.3);
       }
+      for (let k = 0; k < 6; k++) glow.spawn(x, y, z, (Math.random() - 0.5) * 12, 3 + Math.random() * 6, (Math.random() - 0.5) * 12, 0.5 + Math.random() * 0.5, 0.3, 0, ghost ? C.ghost : C.spark, 1, 10, 0.4);
       for (let k = 0; k < 4; k++) soft.spawn(x, y, z, (Math.random() - 0.5) * 3, 1.5, (Math.random() - 0.5) * 3, 2.2, 3, 2.5, C.darkSmoke, 0.55, -0.3, 0.8);
       glow.spawn(x, y, z, 0, 0, 0, 0.18, 6, -10, ghost ? C.ghost : C.fire, 1, 0, 0);
     },
     burn(x, y, z, heavy, ghost = false) {
       if (Math.random() < 0.5 * heavy) soft.spawn(x + (Math.random() - 0.5) * 3, y, z + (Math.random() - 0.5) * 6, 0, 2.5, 0, 3.5, 2.2, 2.8, ghost ? C.ghostSmoke : C.darkSmoke, 0.45, -0.4, 0.6);
       if (Math.random() < 0.35 * heavy) glow.spawn(x + (Math.random() - 0.5) * 2, y, z + (Math.random() - 0.5) * 4, 0, 2.2, 0, 0.5, 1.6, -1.5, ghost ? C.ghost : C.fire, 0.8, -1, 0.5);
+    },
+    /** Sea mist drifting low over the Reach round (x, z); k is how thick it lies. */
+    mist(x, z, k, dt) {
+      if (Math.random() < dt * 14 * k) {
+        const a = Math.random() * Math.PI * 2, r = 30 + Math.random() * 220;
+        soft.spawn(x + Math.cos(a) * r, 1 + Math.random() * 4, z + Math.sin(a) * r, 0, 0.1, 0, 12, 22 + Math.random() * 18, 2.5, C.mist, 0.16 * k, 0, 0.05);
+      }
+    },
+    /** Green corpse-light and fog clinging to the Drowned Crown. */
+    haunt(x, y, z, dt) {
+      if (Math.random() < dt * 10) soft.spawn(x + (Math.random() - 0.5) * 40, y + Math.random() * 2, z + (Math.random() - 0.5) * 40, 0, 0.3, 0, 6, 12, 3, C.ghostSmoke, 0.22, 0, 0.1);
+      if (Math.random() < dt * 8) glow.spawn(x + (Math.random() - 0.5) * 30, y + 2 + Math.random() * 20, z + (Math.random() - 0.5) * 30, 0, 1, 0, 2.5, 0.8, -0.1, C.ghost, 0.8, -0.2, 0.3);
+    },
+    /** Volcanic smoke rising from a peak, leaning downwind. */
+    plume(x, y, z, size, dt) {
+      if (Math.random() < dt * 6) soft.spawn(x + (Math.random() - 0.5) * 6 * size, y, z + (Math.random() - 0.5) * 6 * size, 0, 3 + Math.random() * 2, 0, 16, 9 * size, 5 * size, C.darkSmoke, 0.35, -0.05, 0.12);
     },
     /** Foam behind the stern and spray off the bow, proportional to speed. */
     wake(ship, fx, fz, dt) {
@@ -196,7 +224,7 @@ export function createFx(scene) {
         if (b.delay > 0) continue;
         m4.makeTranslation(b.x, b.y, b.z);
         balls.setMatrixAt(n++, m4);
-        if (Math.random() < 0.6) soft.spawn(b.x, b.y, b.z, 0, 0.2, 0, 0.45, 0.8, 1.2, C.smoke, 0.25, 0, 1);
+        soft.spawn(b.x, b.y, b.z, 0, 0.2, 0, 0.6, 0.7, 1.4, C.smoke, 0.32, 0, 1); // a smoke trail marks every ball's flight
         if (n >= 400) break;
       }
       balls.count = n;

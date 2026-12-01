@@ -90,10 +90,10 @@ body.sheet-open #helm-instrument, body.sheet-open #chart-corner, body.sheet-open
 #foe-note { margin: 6px 0 0; font-size: 13px; font-style: italic; color: var(--ink-soft); }
 
 /* Sheets: the ship's book and the harbour ledger. */
-.sheet { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(860px, 92vw); padding: 26px 34px 20px; z-index: 5; }
+.sheet { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(920px, 94vw); padding: 26px 34px 20px; z-index: 5; }
 .sheet.narrow { width: min(520px, 92vw); }
 #crew-panel { left: auto; right: 22px; transform: translateY(-50%); width: min(740px, 60vw); padding: 22px 28px 18px; }
-#crew-panel .sheet-cols { gap: 24px; }
+#crew-panel .sheet-cols { gap: 24px; grid-template-columns: 1.1fr 1fr; }
 .sheet header h2 { margin: 0; font-size: 30px; font-weight: 600; }
 .sheet header p { margin: 4px 0 14px; font-style: italic; color: var(--ink-soft); }
 .sheet h3 { margin: 6px 0 8px; font-size: 18px; border-bottom: 1px solid var(--ink); padding-bottom: 3px; }
@@ -125,3 +125,25 @@ body.sheet-open #helm-instrument, body.sheet-open #chart-corner, body.sheet-open
 
 @media (prefers-reduced-motion: reduce) { #toasts li { animation-duration: 0.01s; animation-fill-mode: none; } }
 #title-screen { justify-items: start; padding-left: 7vw; background: linear-gradient(90deg, rgba(6, 22, 28, 0.55), rgba(6, 22, 28, 0) 60%); }
+
+/* ship's book: icons, hands, guns manned, hold load and change feedback */
+.sheet .ico { width: 20px; height: 20px; vertical-align: -4px; margin-right: 7px; color: var(--ink); }
+.sheet .role-name { white-space: nowrap; }
+.hands { display: inline-flex; flex-wrap: wrap; gap: 3px; margin: 3px 10px 2px 27px; vertical-align: middle; }
+.hands i { width: 7px; height: 11px; border-radius: 4px 4px 1px 1px; background: var(--ink); opacity: 0.8; }
+.hands.riggers i { background: #3f6a5c; }
+.hands.carpenters i { background: #8a5a2c; }
+.guns { display: inline-flex; gap: 4px; vertical-align: middle; }
+.guns b { width: 14px; height: 6px; border-radius: 3px; border: 1px solid var(--ink); }
+.guns b.on { background: var(--ink); }
+.sheet tr.role-note small { margin-left: 27px; }
+.sheet tr.changed td { animation: inked 1.4s ease-out; }
+@keyframes inked { from { background: rgba(201, 154, 82, 0.45); } to { background: transparent; } }
+.delta { font-size: 12.5px; }
+.delta.up { color: #2f6a4c; }
+.delta.down { color: var(--red); }
+.load { position: relative; display: block; height: 8px; border: 1px solid var(--ink); margin: 0 0 8px; }
+.load > span { position: absolute; inset: 0 auto 0 0; background: #6b5232; transition: width 0.4s ease-out; }
+.load.deep > span { background: var(--red); }
+.load i { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .sheet tr.changed td { animation: none; } .load > span { transition: none; } }

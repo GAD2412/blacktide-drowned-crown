@@ -14,6 +14,18 @@ const ROLE_TEXT = {
   carpenters: ['Carpenters', 'plug shot holes from the stores, under way'],
 };
 
+// Small original line icons for the ship's book, drawn in the ink colour.
+const svg = (body) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const ICON = {
+  gunners: svg('<path d="M3 13l12-5 3 4-12 5z"/><circle cx="7" cy="18" r="2.6"/><path d="M18 12l3-1"/>'),
+  riggers: svg('<path d="M12 3v18"/><path d="M6 6h12M7 13h10"/><path d="M6.5 6.5q5.5 3 0 6M17.5 6.5q-5.5 3 0 6"/>'),
+  carpenters: svg('<path d="M4 20l9-9"/><rect x="11" y="4" width="9" height="5" rx="1" transform="rotate(45 15.5 6.5)"/>'),
+  gold: svg('<circle cx="12" cy="12" r="7"/><path d="M12 8v8M9.5 10h4a1.5 1.5 0 010 3h-3a1.5 1.5 0 000 3h4"/>'),
+  supplies: svg('<rect x="4" y="6" width="16" height="13"/><path d="M4 6l16 13M20 6L4 19"/>'),
+  powder: svg('<path d="M7 5h10l1 7-1 7H7l-1-7z"/><path d="M6.5 9h11M6.5 15h11"/>'),
+  rum: svg('<path d="M10 3h4v4l2 3v10H8V10l2-3z"/><path d="M8 14h8"/>'),
+};
+
 export function createUI(audio) {
   const chartBase = paintChart();
   let toastsLive = 0;
@@ -96,13 +108,25 @@ export function createUI(audio) {
 
     // The ship's book: crew roles and the hold.
     openCrew(p, onChange) {
+      let before = null;
+      let changed = '';
+      const stats = () => ({ reload: reloadTime(p), manned: gunsManned(p), rig: riggerFactor(p), mend: p.crew.carpenters * CREW.repairPerCarpenter, load: cargoWeight(p) });
+      const delta = (now, was, unit, better) => {
+        if (was == null || Math.abs(now - was) < 0.005) return '';
+        const good = better === 'down' ? now < was : now > was;
+        return ` <span class="delta ${good ? 'up' : 'down'}">(was ${was.toFixed(unit === '%' ? 0 : 1)}${unit})</span>`;
+      };
       const render = () => {
         const need = gunnersNeeded(p);
+        const st = stats();
+        const hands = (n, cls) => `<span class="hands ${cls}">${'<i></i>'.repeat(Math.max(0, n))}</span>`;
         $('crew-table').innerHTML = ROLES.map((r) => `
-          <tr class="role"><td>${ROLE_TEXT[r][0]}</td><td class="num">${p.crew[r]}</td>
+          <tr class="role ${changed.includes(r) ? 'changed' : ''}"><td><span class="role-name">${ICON[r]}${ROLE_TEXT[r][0]}</span></td><td class="num">${p.crew[r]}</td>
           <td class="act">${ROLES.filter((o) => o !== r).map((o) => `<button data-move="${o}:${r}" ${p.crew[o] <= 0 ? 'disabled' : ''} title="Move a hand from ${ROLE_TEXT[o][0].toLowerCase()}">+1 from ${ROLE_TEXT[o][0].split(' ').pop().toLowerCase()}</button>`).join('')}</td></tr>
-          <tr class="role-note"><td colspan="3"><small>${ROLE_TEXT[r][1]}</small></td></tr>`).join('');
-        $('crew-effects').textContent = `Broadside reload ${reloadTime(p).toFixed(1)} s with ${gunsManned(p)} of ${p.guns} guns manned (${need} hands for all). Rigging at ${Math.round(riggerFactor(p) * 100)}% of best speed. Carpenters mend ${(p.crew.carpenters * CREW.repairPerCarpenter).toFixed(1)} hull a second while stores last.`;
+          <tr class="role-note"><td colspan="3">${hands(p.crew[r], r)}${r === 'gunners' ? `<span class="guns">${Array.from({ length: p.guns }, (_, i) => `<b class="${i < st.manned ? 'on' : ''}"></b>`).join('')}</span>` : ''}<small>${ROLE_TEXT[r][1]}</small></td></tr>`).join('');
+        const b = before;
+        const rigPct = st.rig * 100;
+        $('crew-effects').innerHTML = `Broadside reload <b>${st.reload.toFixed(1)} s</b>${delta(st.reload, b?.reload, ' s', 'down')} with ${st.manned} of ${p.guns} guns manned (${need} hands for all). Rigging at <b>${Math.round(rigPct)}%</b>${delta(rigPct, b && b.rig * 100, '%', 'up')} of best speed. Carpenters mend <b>${st.mend.toFixed(1)}</b>${delta(st.mend, b?.mend, '', 'up')} hull a second while stores last.`;
         const rows = [
           ['gold', 'Gold', 'spent in Saltmere on repairs and refits'],
           ['supplies', 'Stores', 'timber, oakum and biscuit; carpenters use them'],
@@ -110,10 +134,11 @@ export function createUI(audio) {
           ['rum', 'Rum', 'a cask all round lifts morale (R)'],
         ];
         $('cargo-table').innerHTML = rows.map(([k, label, note]) => `
-          <tr><td>${label}<small>${note}</small></td><td class="num">${Math.floor(p.cargo[k])}</td>
+          <tr class="${changed.includes(k) ? 'changed' : ''}"><td><span class="role-name">${ICON[k]}${label}</span><small>${note}</small></td><td class="num">${Math.floor(p.cargo[k])}</td>
           <td class="act">${k === 'rum' ? `<button data-rum ${p.cargo.rum <= 0 ? 'disabled' : ''}>Serve</button>` : ''}${k !== 'gold' ? `<button data-dump="${k}" ${p.cargo[k] < 1 ? 'disabled' : ''}>Jettison 10</button>` : ''}</td></tr>`).join('');
-        const w = cargoWeight(p);
-        $('cargo-effects').textContent = `The hold carries ${Math.round(w)} of ${CREW.capacity} tons. ${cargoSpeedFactor(p) < 1 ? `She sits deep: ${Math.round((1 - cargoSpeedFactor(p)) * 100)}% slower. Jettison stores to outrun a frigate.` : 'She sails light and answers well.'}`;
+        const w = st.load;
+        const slow = cargoSpeedFactor(p) < 1;
+        $('cargo-effects').innerHTML = `<span class="load ${slow ? 'deep' : ''}"><span style="width:${Math.min(100, (w / (CREW.capacity * 1.4)) * 100)}%"></span><i style="left:${(1 / 1.4) * 100}%"></i></span>The hold carries <b>${Math.round(w)}</b> of ${CREW.capacity} tons${delta(w, b?.load, ' t', 'down')}. ${slow ? `She sits deep: ${Math.round((1 - cargoSpeedFactor(p)) * 100)}% slower. Jettison stores to outrun a frigate.` : 'She sails light and answers well.'}`;
       };
       render();
       $('crew-panel').classList.remove('hidden');
@@ -122,12 +147,18 @@ export function createUI(audio) {
         const b = e.target.closest('button');
         if (!b) return;
         audio.click();
+        before = stats();
         if (b.dataset.move) {
           const [from, to] = b.dataset.move.split(':');
           reassign(p, from, to);
-        } else if (b.dataset.dump) jettison(p, b.dataset.dump, 10);
-        else if (b.hasAttribute('data-rum')) serveRum(p);
-        else if (b.id === 'crew-close') return ui.closeSheets();
+          changed = `${from} ${to}`;
+        } else if (b.dataset.dump) {
+          jettison(p, b.dataset.dump, 10);
+          changed = b.dataset.dump;
+        } else if (b.hasAttribute('data-rum')) {
+          serveRum(p);
+          changed = 'rum';
+        } else if (b.id === 'crew-close') return ui.closeSheets();
         render();
         onChange?.();
       };
