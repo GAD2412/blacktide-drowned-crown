@@ -118,8 +118,9 @@ export function createUI(audio) {
       $('infamy-num').textContent = `${L.infamy} infamy`;
       $('bounty-num').textContent = L.bounty ? `· ${L.bounty}g on your head` : '';
       // the ledger: the watch bill and the hold at a glance
-      const hold = ['supplies', 'powder', 'rum', 'sugar', 'spice', 'silk'].filter((k) => (p.cargo[k] ?? 0) >= 1).map((k) => `<span>${ICON[k]}${Math.floor(p.cargo[k])}</span>`).join('');
-      $('ledger').innerHTML = `<p class="watch"><span title="gun crews">${ICON.gunners}${p.crew.gunners}</span><span title="topmen">${ICON.riggers}${p.crew.riggers}</span><span title="carpenters">${ICON.carpenters}${p.crew.carpenters}</span><em>${gunsManned(p)}/${p.guns} guns manned</em></p><p class="hold">${hold}<em>${Math.round(cargoWeight(p))}/${capacityOf(p)} t</em></p>`;
+      const words = { supplies: 'stores', powder: 'powder', rum: 'rum', sugar: 'sugar', spice: 'spice', silk: 'silk' };
+      const hold = ['supplies', 'powder', 'rum', 'sugar', 'spice', 'silk'].filter((k) => (p.cargo[k] ?? 0) >= 1).map((k) => `<span>${ICON[k]}${Math.floor(p.cargo[k])} ${words[k]}</span>`).join('');
+      $('ledger').innerHTML = `<h4>Crew &amp; cargo <em>${Math.round(cargoWeight(p))}/${capacityOf(p)} t · ${p.cargo.gold} gold</em></h4><p class="watch"><span title="gun crews">${ICON.gunners}${p.crew.gunners} guns</span><span title="topmen">${ICON.riggers}${p.crew.riggers} sails</span><span title="carpenters">${ICON.carpenters}${p.crew.carpenters} repair</span><em>${gunsManned(p)}/${p.guns} manned</em></p><p class="hold">${hold}</p>`;
       const boss = g.boss;
       $('boss-bar').classList.toggle('hidden', !boss);
       if (boss) {
@@ -312,7 +313,7 @@ export function createUI(audio) {
     },
 
     /** Pause: settings, feats, the league and the orders card. */
-    openPause(settings, legend, saved, onSettings) {
+    openPause(settings, legend, saved, onSettings, brief = '') {
       let tab = 'settings';
       const render = () => {
         for (const b of $('pause-tabs').children) b.classList.toggle('on', b.dataset.tab === tab);
@@ -330,7 +331,7 @@ export function createUI(audio) {
         } else if (tab === 'captains') {
           html = `<ol class="league">${leagueTable(legend).map((r) => `<li class="${r.you ? 'you' : ''} ${r.sunk ? 'sunk' : ''}"><span>${r.name}</span><small>${r.ship}</small><b>${r.sunk ? 'beaten' : r.infamy}</b></li>`).join('')}</ol><p class="note">These captains are computer-run rivals of the isles, not other players. Their fame grows while you sail; beat one at sea and a share of it is yours.</p>`;
         } else {
-          html = `<dl class="keys">${[['A D', 'helm'], ['W S', 'make or shorten sail'], ['Q E', 'port and starboard broadsides'], ['1 2 3', 'round: hull · chain: canvas · grape: crew'], ['C', "ship's book: crew and hold"], ['M', 'world atlas'], ['Z', 'spyglass, hold'], ['F', 'dock, board a struck ship, salvage'], ['R', 'serve rum'], ['Drag / wheel', 'look around, zoom']].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+          html = `${brief ? `<p class="note"><b>Your orders.</b> ${brief}</p>` : ''}<dl class="keys">${[['A D', 'helm'], ['W S', 'make or shorten sail'], ['Q E', 'port and starboard broadsides'], ['1 2 3', 'round: hull · chain: canvas · grape: crew'], ['C', "ship's book: crew and hold"], ['M', 'world atlas'], ['Z', 'spyglass, hold'], ['F', 'dock, board a struck ship, salvage'], ['R', 'serve rum'], ['Drag / wheel', 'look around, zoom']].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
         }
         $('pause-body').innerHTML = html;
       };

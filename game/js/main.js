@@ -323,7 +323,7 @@ function defeat(e, how) {
     if (g.campaign.reachOpen) {
       setTimeout(() => ui.toast('The chart is whole. The fog to the north is parting.'), 2200);
       for (const x of g.enemies) x.dormant = false;
-    } else setTimeout(() => ui.toast(currentBrief(g.campaign)), 2400);
+    } else setTimeout(() => ui.toast(`Next: ${objective(g.campaign)}`), 2400); // the full brief stays in the orders (Esc)
   }
   if (g.campaign.won) {
     feat('crown');
@@ -649,7 +649,7 @@ function openAtlas() {
 function openPause() {
   g.paused = true;
   g.state = 'sheet';
-  ui.openPause(g.settings, g.legend, loadSaved(), applySettings);
+  ui.openPause(g.settings, g.legend, loadSaved(), applySettings, currentBrief(g.campaign));
 }
 function applySettings(st) {
   audio.setVolume(st.volume);
@@ -706,7 +706,36 @@ function sailLabels() {
     out.push({ x: (tagPos.x * 0.5 + 0.5) * innerWidth, y: (0.5 - tagPos.y * 0.5) * innerHeight, name: s.name, note: `${s.inTide ? 'in the black tide · ' : ''}${what} · ${Math.round(d)} m${s.struck ? '' : ` · hull ${Math.round((100 * s.hull) / s.hullMax)}%`}`, kind: s.inTide ? 'tide' : calm ? 'calm' : '' });
     if (out.length >= 4) break;
   }
-  return out;
+  // the loaded battery that bears on the nearest foe: its range written on the water at the arc's rim
+  const f = g.focusFoe;
+  if (f && f.dist < 420 && !f.ship.struck) {
+    for (const side of ['port', 'starboard']) {
+      const arc = broadsideArc(p, side);
+      const off = Math.abs(wrapAngle(Math.atan2(f.ship.x - p.x, f.ship.z - p.z) - arc.angle));
+      if (off > Math.PI / 2) continue;
+      const r = arc.range * 0.92;
+      tagPos.set(p.x + Math.sin(arc.angle) * r, 1, p.z + Math.cos(arc.angle) * r).project(camera.cam);
+      if (tagPos.z > 1 || Math.abs(tagPos.x) > 0.9 || Math.abs(tagPos.y) > 0.85) continue;
+      const loaded = p.reload[side] <= 0;
+      out.push({ x: (tagPos.x * 0.5 + 0.5) * innerWidth, y: (0.5 - tagPos.y * 0.5) * innerHeight, name: `${side === 'port' ? 'Port' : 'Starboard'} broadside`, note: `${Math.round(arc.range)} m · ${Math.min(gunsManned(p), p.guns)} guns · ${loaded ? (p.gauge >= 1 ? 'raking, ready' : 'ready') : 'reloading'}${f.dist <= arc.range ? ' · in range' : ''}`, kind: 'arc' });
+    }
+  }
+  // no tag over another or over the chart
+  const chart = document.getElementById('chart-corner').getBoundingClientRect();
+  const kept = [];
+  for (const l of out) {
+    const box = { l: l.x - 120, r: l.x + 120, t: l.y - 44, b: l.y };
+    const hit = (o) => box.l < o.r && box.r > o.l && box.t < o.b && box.b > o.t;
+    // a tag under the chart slides left of it rather than vanish
+    if (hit({ l: chart.left, r: chart.right, t: chart.top, b: chart.bottom + 24 })) {
+      l.x = chart.left - 128;
+      box.l = l.x - 120;
+      box.r = l.x + 120;
+    }
+    if (kept.some((k) => hit(k.box))) continue;
+    kept.push({ ...l, box });
+  }
+  return kept;
 }
 
 function remember(shot, side) {

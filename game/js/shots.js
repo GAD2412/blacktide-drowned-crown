@@ -63,7 +63,8 @@ export function applyShot(name, ctx) {
     p.sail = 2;
     p.gauge = 0.995;
     look(p, 5.0, 100, 0.4);
-    later(1200, () => remember(fireFrom(p, 'starboard', true), 'starboard'));
+    // the guns wait until the news of the first two sinkings has passed
+    later(3800, () => remember(fireFrom(p, 'starboard', true), 'starboard'));
     let done = false;
     const poll = setInterval(() => {
       if (!done && !c.ship.alive) {
@@ -72,7 +73,7 @@ export function applyShot(name, ctx) {
         later(1750, () => (window.__shotReady = true)); // her black-water banner rises 1.4 s after she goes under
       }
     }, 50);
-    later(9000, () => {
+    later(12000, () => {
       clearInterval(poll);
       window.__shotReady = true;
     });
@@ -179,8 +180,10 @@ export function applyShot(name, ctx) {
     look(p, 3.3, 100, 0.3);
     // wait on the fight itself: the Maelstrom's first ring rises, the Crown fires, the Blacktide answers
     let fired = false;
+    const t0 = performance.now();
     const poll = setInterval(() => {
       const z = g.bossState.zones[0];
+      if (performance.now() - t0 < 7000) return; // let the news of the sinkings pass first
       if (z && z.t > 0.6 && !fired) {
         fired = true;
         fireFrom(c.ship, 'port', false);
