@@ -401,7 +401,7 @@ export function buildCrownMonument(x, z) {
   band.rotation.x = Math.PI / 2;
   band.position.y = 4.5;
   g.add(band);
-  const jewelMat = new THREE.MeshStandardMaterial({ color: 0x0f3b36, emissive: 0x3fe0c0, emissiveIntensity: 2.2 });
+  const jewelMat = new THREE.MeshStandardMaterial({ color: 0x0f3b36, emissive: 0x1fb898, emissiveIntensity: 1.3 });
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
     const spike = new THREE.Mesh(new THREE.ConeGeometry(2.8, 13, 4), mossStone);

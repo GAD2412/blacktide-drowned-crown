@@ -247,6 +247,21 @@ export function buildShip(spec) {
     sailMat.emissiveMap = sailMat.map;
     plainSailMat.emissiveMap = plainSailMat.map;
   }
+  // Canvas lets the sun through: the side of a sail turned from the sun glows with the light
+  // passing through it, so black sails keep their seams in shadow and backlit sails burn at sunset.
+  for (const m of [sailMat, plainSailMat]) {
+    m.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+        #if NUM_DIR_LIGHTS > 0
+          float through = max(0.0, -dot(normal, directionalLights[0].direction));
+          reflectedLight.indirectDiffuse += diffuseColor.rgb * directionalLights[0].color * through * ${spec.kind === 'player' ? '0.2' : '0.14'};
+        #endif`,
+      );
+    };
+    m.customProgramCacheKey = () => `sail-${spec.kind === 'player'}`;
+  }
   const mastTops = [];
   cls.masts.forEach(([t, h], mi) => {
     const st = stationShape(t, L, B, cls);

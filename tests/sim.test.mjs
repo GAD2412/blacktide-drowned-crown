@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeShip, sailPolar, targetSpeed, stepShip, collideIslands, holdsGauge, stepGauge, wrapAngle } from '../game/js/sim.js';
-import { broadsideArc, inArc, fireBroadside, stepBalls, applyHit, bearingSide, shouldStrike } from '../game/js/combat.js';
+import { broadsideArc, inArc, fireBroadside, stepBalls, applyHit, bearingSide, shouldStrike, aimGun } from '../game/js/combat.js';
 import { reloadTime, cargoSpeedFactor, repairStep, applyLoot, lootOffers, takeCasualties, serveRum, buyUpgrade, buyRepair, reassign } from '../game/js/crew.js';
 import { CANNON } from '../game/js/config.js';
 import { makeCampaign, onShipDefeated } from '../game/js/progress.js';
@@ -163,4 +163,19 @@ test('campaign: three fragments open the Drowned Reach; the Crown ends it', () =
 
 test('wrapAngle keeps angles in (-PI, PI]', () => {
   assert.ok(Math.abs(wrapAngle(3 * Math.PI) - Math.PI) < 1e-9);
+});
+
+test('the dotted trajectory preview lands where the guns are laid, inside the arc', () => {
+  for (const ammo of ['round', 'chain', 'grape']) {
+    const s = makeShip({ id: 'p', x: 10, z: -20, heading: 0.7, length: 26, beam: 7.2, guns: 6, hull: 160, crew: { gunners: 12, riggers: 9, carpenters: 5 } });
+    s.ammo = ammo;
+    const arc = broadsideArc(s, 'port');
+    for (let i = 0; i < 6; i++) {
+      const b = aimGun(s, arc, CANNON.ammo[ammo], i, 6, 0.5, 0.5, 0.5);
+      // where the ball meets the sea: y(T) = 0
+      const y = b.y + b.vy * b.T - 0.5 * CANNON.gravity * b.T * b.T;
+      assert.ok(Math.abs(y) < 1e-6);
+      assert.ok(inArc(arc, b.x + b.vx * b.T, b.z + b.vz * b.T), `${ammo} gun ${i} preview outside arc`);
+    }
+  }
 });

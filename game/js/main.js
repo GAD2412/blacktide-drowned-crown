@@ -65,6 +65,7 @@ const g = {
 };
 window.__blacktide = g; // read by the screenshot and test scripts
 window.__fx = fx;
+window.__camera = camera; // read by tools/closeup.mjs
 
 function spawnPlayer() {
   if (g.rig) scene.remove(g.rig.root);

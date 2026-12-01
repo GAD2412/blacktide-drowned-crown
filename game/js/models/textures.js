@@ -24,7 +24,7 @@ function tex(c, repeat = false) {
 }
 
 export const LIVERIES = {
-  player: { band: '#2e2521', trim: '#c99a52', stripe: '#a8392f', wood: '#6a4a30', below: '#3b1d17', sail: '#34302d', sailInk: '#c8402f', flag: '#141110', flagInk: '#e8d5aa' },
+  player: { band: '#2e2521', trim: '#c99a52', stripe: '#a8392f', wood: '#6a4a30', below: '#3b1d17', sail: '#2b2826', sailInk: '#c8402f', flag: '#141110', flagInk: '#e8d5aa' },
   navy: { band: '#1d3a52', trim: '#d9b24c', stripe: '#e8d5aa', wood: '#5a3e26', below: '#6b4a2a', sail: '#efe6d0', sailInk: '#c4512a', flag: '#c4512a', flagInk: '#f3d27a' },
   merchant: { band: '#46552f', trim: '#c9a25a', stripe: '#d8c79b', wood: '#7a5634', below: '#5d3a22', sail: '#efe2c2', sailInk: '#6f7f3e', flag: '#3f6b4c', flagInk: '#efe3c0' },
   ghost: { band: '#1d2a2a', trim: '#6fb7a8', stripe: '#9fd8c8', wood: '#2e3634', below: '#141c1c', sail: '#5f8f86', sailInk: '#4fe0c0', flag: '#1a2424', flagInk: '#7ff0d6' },
