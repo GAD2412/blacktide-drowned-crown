@@ -103,7 +103,8 @@ export function applyShot(name, ctx) {
     place(foe('sovereign').ship, 300, -900, 1, 0);
     look(p, 5.1, 74, 0.34);
     // the same boarding as F alongside a struck ship: the plunder sheet, the captain's pick, the prize
-    later(5200, () => {
+    // after her black-water headline has gone by
+    later(7000, () => {
       g.state = 'sheet';
       ui.openLoot(p, w.ship, () => {
         w.ship.alive = false;
@@ -112,12 +113,11 @@ export function applyShot(name, ctx) {
         g.state = 'play';
       });
     });
-    later(6200, () => document.querySelector('#loot-choices button').click());
-    // ready only once the prize is really taken and her headline is up
+    // ready once the plunder sheet is really open over the struck prize
     const poll = setInterval(() => {
-      if (!w.ship.alive && document.getElementById('rank-banner-title').textContent === 'Taken, not sunk') {
+      if (!document.getElementById('loot-panel').classList.contains('hidden')) {
         clearInterval(poll);
-        later(700, () => (window.__shotReady = true));
+        later(600, () => (window.__shotReady = true));
       }
     }, 50);
   } else if (name === 'combat') {
@@ -215,12 +215,13 @@ export function applyShot(name, ctx) {
     const c = foe('crown');
     c.dormant = false;
     place(p, 120, 960, 4.4, 6);
-    place(c.ship, 250, 1040, 4.3, 4);
+    place(c.ship, 185, 1015, 4.3, 4);
     c.ship.hull = c.ship.hullMax * 0.6;
     // the next sim step pours the tide into her; then she is holed below two-thirds of that greater hull
     later(400, () => (c.ship.hull = c.ship.hullMax * 0.6));
     c.brain.mode = 'engage';
-    look(p, 3.3, 100, 0.3);
+    // from astern of the Blacktide, looking up at the Crown across the rings
+    look(p, 4.05, 52, 0.17);
     // wait on the fight itself: the Maelstrom's first ring rises, the Crown fires, the Blacktide answers
     let fired = false;
     const t0 = performance.now();
