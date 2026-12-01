@@ -71,9 +71,9 @@ export function createArc(scene) {
         float rings = hair(ringD, 1.6) * 0.6 * dash * step(10.0, vMetres) * step(vMetres, uRange - 6.0);
         float loaded = step(r, uReady);
         float sweep = hair(r - uReady, 2.0) * (1.0 - step(0.999, uReady));
-        float fill = (0.085 + 0.07 * uPulse * (0.5 + 0.5 * sin(uTime * 5.0 - r * 8.0))) * loaded * uFill;
+        float fill = (0.17 + 0.08 * uPulse * (0.5 + 0.5 * sin(uTime * 5.0 - r * 8.0))) * loaded * uFill;
         // the tint thins towards the outer range so hulls and sea stay readable
-        fill *= 1.0 - 0.5 * r;
+        fill *= 1.0 - 0.4 * r;
         float a = fill + edges * 0.9 + rings + sweep * 0.8;
         a *= smoothstep(0.0, 0.06, r);
         vec3 col = mix(uColor * 0.6, uColor, loaded);

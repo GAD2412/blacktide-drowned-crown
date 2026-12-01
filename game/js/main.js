@@ -232,6 +232,13 @@ function fireFrom(owner, side, isPlayer) {
   });
   g.balls.push(...shot.balls);
   if (isPlayer) {
+    // the tally: once the last ball is down, the broadside's hits make the headline
+    const volley = { hits: 0, hull: 0, target: null };
+    for (const b of shot.balls) b.volley = volley;
+    const lastLands = Math.max(...shot.balls.map((b) => b.delay + (b.T ?? 1.6)), 1.6);
+    setTimeout(() => {
+      if (volley.hits > 0) ui.banner(`Broadside! ${volley.hits} hit${volley.hits > 1 ? 's' : ''}`, `${volley.hull > 0 ? `−${Math.round(volley.hull)} hull on the ` : 'Into the '}${volley.target}`);
+    }, lastLands * 1000 + 250);
     g.stats.broadsides++;
     camera.addShake(shot.raking ? 0.9 : 0.55);
     if (shot.raking) {
@@ -257,6 +264,11 @@ function onBallHit(ball, ship) {
     if (res.crew > 0) ui.toast(`${res.crew} hand${res.crew > 1 ? 's' : ''} lost`, 'bad');
   } else if (byPlayer) {
     g.stats.hits++;
+    if (ball.volley) {
+      ball.volley.hits++;
+      ball.volley.hull += res.hull;
+      ball.volley.target = ship.name;
+    }
     if (res.hull > 0) feat('first-hit');
     if (ball.ammo === 'chain' && ship.sailHealth < 0.33) feat('rigging');
     // a shot at one ship of a convoy brings the other about
@@ -471,7 +483,7 @@ function drawArcs(t) {
       const rt = p.reload[side];
       const style = rt > 0 ? 'reload' : p.gauge >= 1 ? 'raking' : 'ready';
       const ready = rt > 0 ? 1 - rt / Math.max(0.01, p.reloadMax?.[side] ?? CANNON.baseReload) : 1;
-      arcs.draw(arc, style, ready, t, combat ? 1 : 0.7);
+      arcs.draw(arc, style, ready, t, combat ? 1 : 0.6);
       if (g.focusFoe && g.focusFoe.dist < 230 && rt <= 0) arcs.paths(p, arc, Math.min(gunsManned(p), p.guns), style, t);
     }
   }
@@ -654,6 +666,26 @@ function spyCard({ ship: s, d }) {
   ];
 }
 
+/** Name tags for the sails in sight, set above each masthead on the screen. */
+const tagPos = new THREE.Vector3();
+function sailLabels() {
+  const p = g.player;
+  const out = [];
+  for (const e of g.enemies) {
+    const s = e.ship;
+    if (!s.alive || e.dormant || !e.rig.root.visible) continue;
+    const d = Math.hypot(s.x - p.x, s.z - p.z);
+    if (d > 650) continue;
+    tagPos.set(s.x, waveHeight(s.x, s.z, g.time) + s.length * 0.95 + 4, s.z).project(camera.cam);
+    if (tagPos.z > 1 || Math.abs(tagPos.x) > 0.92 || tagPos.y > 0.9 || tagPos.y < -0.7) continue;
+    const calm = s.struck || (e.brain.peaceful && !e.brain.provoked);
+    const what = s.struck ? 'colours struck' : s.kind === 'ghost' ? 'ghost galleon' : s.hunter ? 'pirate hunter' : s.kind === 'pirate' ? 'rival pirate' : s.kind === 'merchant' ? 'merchantman' : 'navy ' + s.cls;
+    out.push({ x: (tagPos.x * 0.5 + 0.5) * innerWidth, y: (0.5 - tagPos.y * 0.5) * innerHeight, name: s.name, note: `${what} · ${Math.round(d)} m${s.struck ? '' : ` · hull ${Math.round((100 * s.hull) / s.hullMax)}%`}`, kind: calm ? 'calm' : '' });
+    if (out.length >= 4) break;
+  }
+  return out;
+}
+
 function remember(shot, side) {
   if (!shot) return;
   g.player.reloadMax = g.player.reloadMax ?? {};
@@ -756,6 +788,7 @@ function frame(now) {
   camera.update(p, input, raw, g.state === 'sheet');
   audio.ambience(p.speed, g.wind.strength, g.time, mood);
   if (g.state !== 'title') ui.update(g, g.time);
+  ui.labels(g.state === 'play' ? sailLabels() : []);
   input.endFrame();
   renderer.render(scene, camera.cam);
 }

@@ -57,6 +57,8 @@ export function createUI(audio) {
       li.textContent = text;
       li.className = kind;
       $('toasts').appendChild(li);
+      // three lines at most: the newest news pushes the oldest off
+      while ($('toasts').children.length > 3) $('toasts').firstElementChild.remove();
       toastsLive++;
       setTimeout(() => {
         li.remove();
@@ -348,14 +350,34 @@ export function createUI(audio) {
 
     /** A new rank: the banner unrolls for a few seconds. */
     rankBanner(rank) {
-      $('rank-banner-title').textContent = RANKS[rank].title;
-      $('rank-banner-perk').textContent = RANKS[rank].perk;
+      ui.banner(RANKS[rank].title, RANKS[rank].perk, '');
+    },
+    /** A moment worth a headline: a broadside's tally, the tide rising. kind '' is the rank scroll. */
+    banner(title, sub, kind = 'event') {
+      $('rank-banner-title').textContent = title;
+      $('rank-banner-perk').textContent = sub;
       const el = $('rank-banner');
+      el.className = kind;
       el.classList.remove('hidden', 'show');
       void el.offsetWidth;
       el.classList.add('show');
       clearTimeout(ui._bannerT);
       ui._bannerT = setTimeout(() => el.classList.add('hidden'), 4800);
+    },
+    /** Name tags over the sails in sight: [{ x, y, name, note, kind }] in CSS pixels. */
+    labels(list) {
+      const box = $('labels');
+      while (box.children.length < list.length) box.appendChild(document.createElement('div'));
+      [...box.children].forEach((el, i) => {
+        const l = list[i];
+        el.hidden = !l;
+        if (!l) return;
+        el.style.left = `${l.x}px`;
+        el.style.top = `${l.y}px`;
+        el.className = l.kind ?? '';
+        const html = `<b>${l.name}</b><i>${l.note}</i>`;
+        if (el._html !== html) el.innerHTML = el._html = html;
+      });
     },
     flash(text) {
       ui.toast(text, 'gold');

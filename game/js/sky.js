@@ -14,9 +14,9 @@ const MOODS = [
     deep: C(0x063247), mid: C(0x0e6576), shallow: C(0x37d0bf), seaSky: C(0xbfe0e2), foam: C(0xf2fbf8), exposure: 1.0, moon: 0, glow: 0.25, glint: 1,
   },
   {
-    zenith: C(0x2b3d6e), horizon: C(0xf08a4a), fog: C(0xc98266), fogDensity: 0.00075, sunDir: new THREE.Vector3(-0.95, 0.08, -0.25),
-    sun: C(0xff8a3c), sunIntensity: 2.7, hemiSky: C(0xb7a0c8), hemiGround: C(0x5a3424), hemi: 1.25, cloudLit: C(0xffb37a), cloudShade: C(0x6b4a6e), clouds: 1.2,
-    deep: C(0x14243c), mid: C(0x3a3550), shallow: C(0x4f8f86), seaSky: C(0xe89a6a), foam: C(0xffe6cf), exposure: 1.05, moon: 0, glow: 1.6, glint: 1.4,
+    zenith: C(0x2b3d6e), horizon: C(0xf08a4a), fog: C(0xc98266), fogDensity: 0.00075, sunDir: new THREE.Vector3(-0.95, 0.16, -0.25),
+    sun: C(0xff9a48), sunIntensity: 3.0, hemiSky: C(0xc8b0c8), hemiGround: C(0x6a4028), hemi: 1.45, cloudLit: C(0xffb37a), cloudShade: C(0x6b4a6e), clouds: 1.2,
+    deep: C(0x15304a), mid: C(0x335266), shallow: C(0x4fa096), seaSky: C(0xf0a670), foam: C(0xffe6cf), exposure: 1.1, moon: 0, glow: 1.6, glint: 1.4,
   },
   {
     zenith: C(0x02060d), horizon: C(0x16282e), fog: C(0x1a2b30), fogDensity: 0.0016, sunDir: new THREE.Vector3(0.22, 0.19, 0.96),

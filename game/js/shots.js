@@ -41,14 +41,16 @@ export function applyShot(name, ctx) {
     Object.assign(foe('wren'), { counted: true, sinkT: 99 });
     foe('wren').ship.alive = false;
     const s = foe('sovereign');
-    place(p, -130, -540, 2.21, 6);
-    place(s.ship, -130 - 0.6 * 105, -540 - 0.8 * 105, 2.35, 6);
+    // sun low in the west behind the camera: both hulls lit gold, the Sovereign on the starboard beam
+    const h = 2.8, b = h - Math.PI / 2;
+    place(p, -130, -540, h, 6);
+    place(s.ship, -130 + Math.sin(b) * 105, -540 + Math.cos(b) * 105, h + 0.12, 6);
     s.brain.mode = 'engage';
     p.sail = 2;
     p.gauge = 0.995;
-    look(p, 1.35, 72, 0.34);
-    later(1500, () => remember(fireFrom(p, 'port', true), 'port'));
-    ready(2650);
+    look(p, 5.05, 95, 0.36);
+    later(1500, () => remember(fireFrom(p, 'starboard', true), 'starboard'));
+    ready(3900);
   } else if (name === 'captain') {
     // After the Wren: a battered hull, hands lost, and the ship's book open to rebalance them.
     const w = foe('wren');

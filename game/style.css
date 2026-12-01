@@ -171,6 +171,22 @@ body.sheet-open #helm-instrument, body.sheet-open #chart-corner, body.sheet-open
 #rank-banner small { display: block; font-style: italic; color: var(--ink-soft); font-size: 14px; }
 #rank-banner strong { display: block; font-size: 38px; color: var(--red); margin: 2px 0; letter-spacing: 0.03em; }
 #rank-banner span { font-size: 15px; }
+#rank-banner.event { top: auto; bottom: 112px; padding: 8px 40px 8px; background: rgba(120, 26, 18, 0.93); color: #fff1d2; border-color: #f4cf7e; }
+#rank-banner.event small { display: none; }
+#rank-banner.event strong { color: #ffe3a0; font-size: 40px; letter-spacing: 0.06em; }
+#rank-banner.event span { color: #ffe9c4; font-size: 17px; }
+#rank-banner.event.tide { background: rgba(6, 30, 28, 0.94); border-color: #3ff0c8; }
+#rank-banner.event.tide strong { color: #7ff5dc; }
+
+/* names over the sails in sight: what she is and how far off */
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#labels div { position: absolute; transform: translate(-50%, -100%); padding: 2px 9px 3px; background: rgba(20, 14, 10, 0.8); color: #fff1d2; border-left: 3px solid var(--red); font-size: 15px; white-space: nowrap; text-shadow: 0 1px 3px #000; }
+#labels div b { font-weight: 600; letter-spacing: 0.03em; }
+#labels div i { display: block; font-size: 12.5px; color: #f4cf7e; font-style: normal; }
+#labels div.calm { border-left-color: #6a8f6a; }
+#labels div.tide { border-left-color: #3ff0c8; }
+#labels div.tide i { color: #7ff5dc; }
+body.sheet-open #labels, body.spying #labels { display: none; }
 @keyframes unroll { 0% { clip-path: inset(0 50% 0 50%); opacity: 0; } 12% { clip-path: inset(0 0 0 0); opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ——— spyglass ——— */
