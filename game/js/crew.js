@@ -138,7 +138,7 @@ export const PORT = {
     // Rook's Nest fits what the Guild's yards will not
     swivels: { label: 'Swivel guns (grapeshot kills twice the hands)', cost: 150, port: 'rooks', apply: () => {} },
     hold: { label: 'Smuggler’s hold (+50 tons of cargo)', cost: 130, port: 'rooks', apply: () => {} },
-    figurehead: { label: 'Black widow figurehead (+10% morale, fear)', cost: 90, port: 'rooks', apply: (s) => { s.morale = Math.min(1, s.morale + 0.1); } },
+    figurehead: { label: 'Black widow figurehead (+10% morale)', cost: 90, port: 'rooks', apply: (s) => { s.morale = Math.min(1, s.morale + 0.1); } },
   },
 };
 
